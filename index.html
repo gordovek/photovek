@@ -179,7 +179,7 @@
       <!-- Brand + Viewport Status Pill -->
       <div class="pointer-events-auto flex items-center gap-2 bg-zinc-900/80 backdrop-blur-xl border border-white/10 rounded-2xl px-2.5 py-1.5 shadow-lg min-w-0">
         <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-inner shrink-0 overflow-hidden border border-white/10">
-          <img src="icon.png" alt="Photovek" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+          <img src="icon." alt="Photovek" class="w-full h-full object-cover" onerror="this.style.display='none'" />
         </div>
         <div class="leading-tight min-w-0">
           <div class="flex items-center gap-1.5">
@@ -193,7 +193,7 @@
         </div>
       </div>
 
-      <!-- Right Controls: Undo, Reset, Layers, Export PNG -->
+      <!-- Right Controls: Undo, Reset, Layers, Export  -->
       <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
         <button id="btn-undo" type="button" aria-label="Undo" title="Undo" disabled class="dock-btn w-9 h-9 rounded-2xl bg-zinc-900/80 backdrop-blur-xl border border-white/10 flex items-center justify-center text-zinc-300 disabled:opacity-30 disabled:pointer-events-none shadow-lg">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -218,7 +218,7 @@
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          <span>Export<span class="hidden min-[400px]:inline"> PNG</span></span>
+          <span>Export<span class="hidden min-[400px]:inline"> </span></span>
         </button>
       </div>
     </div>
@@ -272,13 +272,13 @@
         </svg>
       </div>
       <h2 class="text-sm font-bold text-white mb-1">Photovek PRO</h2>
-      <p class="text-xs text-zinc-400 leading-relaxed mb-4">Load a background photo, drop PNG stickers, or pick elements from your misimagenes folder.</p>
+      <p class="text-xs text-zinc-400 leading-relaxed mb-4">Load a background photo, drop  stickers, or pick elements from your misimagenes folder.</p>
       <div class="grid grid-cols-2 gap-2 mb-2">
         <label for="input-bg" class="dock-btn flex items-center justify-center py-2.5 px-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-semibold text-white">
           Load Background
         </label>
-        <label for="input-png" class="dock-btn flex items-center justify-center py-2.5 px-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow-[0_6px_20px_rgba(37,99,235,0.35)]">
-          Add PNG
+        <label for="input-" class="dock-btn flex items-center justify-center py-2.5 px-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow-[0_6px_20px_rgba(37,99,235,0.35)]">
+          Add 
         </label>
       </div>
       <button id="btn-startup-library" type="button" class="dock-btn w-full py-2.5 px-3 rounded-2xl bg-zinc-800/80 hover:bg-zinc-700 border border-white/10 text-xs font-semibold text-amber-300 flex items-center justify-center gap-1.5">
@@ -690,11 +690,11 @@
         <span class="text-[8.5px] leading-[1.1] font-medium tracking-tight text-center">Background</span>
       </label>
 
-      <label id="dock-png" for="input-png" role="button" tabindex="0" class="dock-btn flex flex-col items-center justify-start pt-1.5 pb-1 rounded-2xl text-zinc-300 hover:text-white hover:bg-white/5 min-h-[48px]">
+      <label id="dock-" for="input-" role="button" tabindex="0" class="dock-btn flex flex-col items-center justify-start pt-1.5 pb-1 rounded-2xl text-zinc-300 hover:text-white hover:bg-white/5 min-h-[48px]">
         <svg class="w-4 h-4 mb-1 text-blue-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
         </svg>
-        <span class="text-[8.5px] leading-[1.1] font-medium tracking-tight text-center">Add PNG</span>
+        <span class="text-[8.5px] leading-[1.1] font-medium tracking-tight text-center">Add </span>
       </label>
 
       <button id="dock-library" type="button" data-panel="library" class="dock-btn flex flex-col items-center justify-start pt-1.5 pb-1 rounded-2xl text-zinc-300 hover:text-white hover:bg-white/5 min-h-[48px]">
@@ -760,7 +760,7 @@
 
   <!-- VISUALLY HIDDEN FILE INPUTS -->
   <input id="input-bg" type="file" accept="image/*" class="sr-only" tabindex="-1" />
-  <input id="input-png" type="file" accept="image/png,image/*" multiple class="sr-only" tabindex="-1" />
+  <input id="input-" type="file" accept="image/,image/*" multiple class="sr-only" tabindex="-1" />
   <input id="input-library-folder" type="file" webkitdirectory directory multiple accept="image/*" class="sr-only" tabindex="-1" />
 
   <script>
@@ -772,7 +772,7 @@
        * ========================================================= */
       try {
         const iconUrl = location.protocol.startsWith('http')
-          ? new URL('icon.png', location.href).href
+          ? new URL('icon.', location.href).href
           : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23030406'/%3E%3Crect x='22' y='22' width='56' height='56' rx='14' fill='%233b82f6' fill-opacity='0.85'/%3E%3Crect x='50' y='50' width='56' height='56' rx='14' fill='%23ffffff' fill-opacity='0.92'/%3E%3C/svg%3E";
         const manifest = {
           name: 'Photovek PRO - Mobile',
@@ -782,7 +782,7 @@
           background_color: '#030406',
           theme_color: '#030406',
           orientation: 'portrait',
-          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/png' }]
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/' }]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
@@ -795,25 +795,25 @@
       const MAX_FILE_BYTES = 35 * 1024 * 1024;
       const MIN_ZOOM = 0.1;
       const MAX_ZOOM = 4.0;
-      const IMAGE_EXT_REGEX = /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i;
+      const IMAGE_EXT_REGEX = /\.(|jpe?g|webp|gif|bmp|svg|avif)$/i;
       const MIS_IMAGENES_FOLDER = 'misimagenes';
 
       // Optional: if your host disables directory browsing & manifest.json, list filenames here:
       const MIS_IMAGENES_STATIC_FILES = [
-  "1lunesdorado.png",
-  "1lunesfinca.png",
-  "2martesdorado.png",
-  "2martesfinca.png",
-  "3miercolesdorado.png",
-  "3miercolesfinca.png",
-  "4juevesdorado.png",
-  "4juevesfinca.png",
-  "5viernesdorado.png",
-  "5viernesfinca.png",
-  "6sabadodorado.png",
-  "6sabadofinca.png",
-  "7domingodorado.png",
-  "7domingofinca.png",
+  "1lunesdorado.jpg",
+  "1lunesfinca.jpg",
+  "2martesdorado.jpg",
+  "2martesfinca.jpg",
+  "3miercolesdorado.jpg",
+  "3miercolesfinca.jpg",
+  "4juevesdorado.jpg",
+  "4juevesfinca.jpg",
+  "5viernesdorado.jpg",
+  "5viernesfinca.jpg",
+  "6sabadodorado.jpg",
+  "6sabadofinca.jpg",
+  "7domingodorado.jpg",
+  "7domingofinca.jpg",
   "01dic.png",
   "02dic.png",
   "03dic.png",
