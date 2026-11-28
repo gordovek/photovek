@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#030406" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Compositor Pro" />
+  <meta name="description" content="High-performance mobile graphic design & PNG compositor PWA." />
+  <title>Compositor PNG Pro - Mobile</title>
+
+  <!-- Inline PWA App Icon & Manifest -->
+  <link id="pwa-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23030406'/%3E%3Crect x='22' y='22' width='56' height='56' rx='14' fill='%233b82f6' fill-opacity='0.85'/%3E%3Crect x='50' y='50' width='56' height='56' rx='14' fill='%23ffffff' fill-opacity='0.92'/%3E%3C/svg%3E" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+
+  <!-- Google Fonts optimized for Graphic Design -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;600;700;900&family=Oswald:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,700&family=Poppins:wght@400;600;700;800&family=Space+Grotesk:wght@400;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#030406',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: #030406;
+      color: #f4f4f5;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Strict touch-action none on interactive canvas */
+    #workspace {
+      touch-action: none;
+      overscroll-behavior: none;
+      background-color: #030406;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Professional Dark Alpha Transparency Grid */
+    .alpha-grid {
+      background-color: #111216;
+      background-image:
+        linear-gradient(45deg, #1b1d24 25%, transparent 25%),
+        linear-gradient(-45deg, #1b1d24 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1b1d24 75%),
+        linear-gradient(-45deg, transparent 75%, #1b1d24 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    /* Allow smooth vertical scrolling inside drawer containers */
+    .drawer-scroll {
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .font-strip-scroll {
+      touch-action: pan-x;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .font-strip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Pro Mobile Touch Range Sliders */
+    input[type="range"].pro-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 32px;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-x;
+    }
+    input[type="range"].pro-slider:focus {
+      outline: none;
+    }
+    input[type="range"].pro-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    input[type="range"].pro-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      margin-top: -8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2.5px solid #3b82f6;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.55);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].pro-slider:active::-webkit-slider-thumb {
+      transform: scale(1.18);
+    }
+    input[type="range"].pro-slider::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    input[type="range"].pro-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2.5px solid #3b82f6;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.55);
+    }
+
+    /* Dock haptic feedback */
+    .dock-btn {
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+    .dock-btn:active {
+      transform: scale(0.88);
+    }
+
+    /* Layer GPU acceleration */
+    .layer-node {
+      will-change: transform, filter, opacity;
+      transform-origin: 0 0;
+    }
+  </style>
+</head>
+<body class="bg-[#030406] text-zinc-100">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="fixed top-0 inset-x-0 z-40 pointer-events-none px-3 pt-[calc(var(--safe-top)+10px)]">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <!-- Brand + Viewport Status Pill -->
+      <div class="pointer-events-auto flex items-center gap-2 bg-zinc-900/80 backdrop-blur-xl border border-white/10 rounded-2xl px-3 py-1.5 shadow-lg">
+        <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="12" height="12" rx="3" />
+            <rect x="9" y="9" width="12" height="12" rx="3" fill="currentColor" fill-opacity="0.22" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-bold tracking-tight text-white">Compositor</span>
+            <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">PRO</span>
+          </div>
+          <button id="btn-fit-screen" type="button" title="Fit artboard to screen" class="text-[10px] text-zinc-400 hover:text-white tabular-nums flex items-center gap-1 transition-colors">
+            <span id="artboard-info">No Canvas</span>
+            <svg id="fit-icon" class="hidden w-2.5 h-2.5 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Controls: Undo, Layers, Export PNG -->
+      <div class="pointer-events-auto flex items-center gap-1.5">
+        <button id="btn-undo" type="button" aria-label="Undo" disabled class="dock-btn w-9 h-9 rounded-2xl bg-zinc-900/80 backdrop-blur-xl border border-white/10 flex items-center justify-center text-zinc-300 disabled:opacity-30 disabled:pointer-events-none shadow-lg">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+          </svg>
+        </button>
+
+        <button id="btn-layers-panel" type="button" aria-label="Layers" class="dock-btn relative h-9 px-2.5 rounded-2xl bg-zinc-900/80 backdrop-blur-xl border border-white/10 flex items-center gap-1.5 text-xs font-semibold text-zinc-200 shadow-lg">
+          <svg class="w-4 h-4 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+          </svg>
+          <span id="layer-count-badge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-zinc-800 text-[10px] font-bold text-zinc-200 flex items-center justify-center tabular-nums">0</span>
+        </button>
+
+        <button id="btn-export" type="button" class="dock-btn h-9 px-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold tracking-tight flex items-center gap-1.5 shadow-[0_6px_24px_rgba(37,99,235,0.45)] border border-blue-400/30">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Export PNG</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- INFINITE MULTI-TOUCH WORKSPACE -->
+  <main id="workspace" class="fixed inset-0 z-10 overflow-hidden">
+    <!-- Transformed Viewport (hidden until first image/asset initializes artboard) -->
+    <div id="viewport" class="hidden absolute top-0 left-0 origin-top-left will-change-transform">
+      <!-- Artboard -->
+      <div id="artboard" class="relative alpha-grid shadow-[0_25px_90px_rgba(0,0,0,0.85)] ring-1 ring-white/15">
+        <!-- Clipped Artboard Content -->
+        <div id="artboard-clip" class="absolute inset-0 overflow-hidden">
+          <!-- Background Image Layer -->
+          <img id="bg-image" alt="" class="hidden absolute inset-0 w-full h-full object-fill pointer-events-none select-none" draggable="false" />
+          <!-- Dynamic Layers Container -->
+          <div id="layers-container" class="absolute inset-0"></div>
+        </div>
+
+        <!-- Unclipped Selection & Direct Manipulation Handles Overlay -->
+        <div id="selection-overlay" class="hidden absolute inset-0 pointer-events-none z-30">
+          <div id="selection-box" class="absolute top-0 left-0 pointer-events-none ring-2 ring-blue-500 shadow-[0_0_0_1px_rgba(0,0,0,0.5)]">
+            <!-- Top Rotation Handle -->
+            <div id="handle-rotate-stem" class="absolute left-1/2 -translate-x-1/2 bg-blue-500 pointer-events-none" style="width: 2px; height: 28px; top: -28px;"></div>
+            <button id="handle-rotate" type="button" aria-label="Rotate layer" data-handle="rotate" class="pointer-events-auto absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center" style="top: -36px;">
+              <span class="w-6 h-6 rounded-full bg-zinc-950 border-2 border-blue-500 shadow-lg flex items-center justify-center text-blue-400">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              </span>
+            </button>
+            <!-- Bottom-Right Scale Handle -->
+            <button id="handle-scale" type="button" aria-label="Scale layer" data-handle="scale" class="pointer-events-auto absolute -right-5 -bottom-5 w-10 h-10 flex items-center justify-center">
+              <span class="w-5 h-5 rounded-md bg-white border-2 border-blue-500 shadow-lg"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- INITIAL STARTUP VIEW / EMPTY HINT OVERLAY (Outside workspace so pointer capture never blocks clicks) -->
+  <div id="empty-hint" class="pointer-events-none fixed inset-0 z-20 flex items-center justify-center p-6">
+    <div id="empty-hint-card" class="pointer-events-auto max-w-xs w-full bg-zinc-900/85 backdrop-blur-2xl border border-white/10 rounded-3xl p-5 text-center shadow-2xl transition-all duration-200">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+        </svg>
+      </div>
+      <h2 class="text-sm font-bold text-white mb-1">Compositor PNG Pro</h2>
+      <p class="text-xs text-zinc-400 leading-relaxed mb-4">Load a background photo or drop transparent PNG stickers to automatically size and initialize your canvas.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <label for="input-bg" class="dock-btn flex items-center justify-center py-2.5 px-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-semibold text-white">
+          Load Background
+        </label>
+        <label for="input-png" class="dock-btn flex items-center justify-center py-2.5 px-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow-[0_6px_20px_rgba(37,99,235,0.35)]">
+          Add PNG
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING SELECTED LAYER QUICK BAR -->
+  <div id="quick-bar" class="fixed left-1/2 -translate-x-1/2 z-30 pointer-events-none transition-all duration-200 opacity-0 translate-y-3" style="bottom: calc(var(--safe-bottom) + 86px);">
+    <div class="pointer-events-auto flex items-center gap-1 bg-zinc-900/90 backdrop-blur-xl border border-white/10 rounded-full px-2.5 py-1 shadow-2xl">
+      <span id="quick-layer-name" class="text-[11px] font-semibold text-zinc-200 max-w-[110px] truncate pl-1.5 pr-1">Layer</span>
+      <div class="w-px h-4 bg-white/10"></div>
+      <button id="quick-btn-down" type="button" title="Send backward" class="dock-btn w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-zinc-300">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button id="quick-btn-up" type="button" title="Bring forward" class="dock-btn w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-zinc-300">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m18 15-6-6-6 6"/></svg>
+      </button>
+      <button id="quick-btn-dup" type="button" title="Duplicate" class="dock-btn w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-zinc-300">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <button id="quick-btn-del" type="button" title="Delete layer" class="dock-btn h-7 px-2 rounded-full hover:bg-red-500/20 text-red-400 flex items-center gap-1 text-[11px] font-semibold">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        <span id="quick-del-label" class="hidden">Confirm</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTEXTUAL SLIDING DRAWER PANEL -->
+  <section id="drawer" class="fixed inset-x-0 bottom-0 z-40 translate-y-full transition-transform duration-300 ease-out pointer-events-none px-2.5 pb-[calc(var(--safe-bottom)+84px)]">
+    <div class="pointer-events-auto max-w-lg mx-auto bg-zinc-900/90 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_-10px_50px_rgba(0,0,0,0.85)] overflow-hidden">
+      <!-- Drawer Handle & Header -->
+      <div class="flex items-center justify-between px-4 pt-3 pb-2 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span id="drawer-icon" class="text-blue-400"></span>
+          <h3 id="drawer-title" class="text-xs font-bold uppercase tracking-wider text-zinc-200">Panel</h3>
+        </div>
+        <button id="btn-close-drawer" type="button" aria-label="Close panel" class="dock-btn w-7 h-7 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-300">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="drawer-scroll max-h-[42dvh] overflow-y-auto p-4 space-y-3.5">
+
+        <!-- 1. TRANSFORM VIEW (Move / Scale / Rotate) -->
+        <div id="view-transform" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-0.5">
+                <span class="text-zinc-400 font-medium">Position X</span>
+                <button type="button" data-reset="x" class="text-blue-400 font-mono tabular-nums font-semibold" id="val-x">0</button>
+              </div>
+              <input id="slider-x" type="range" min="-500" max="1500" step="1" class="pro-slider" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-0.5">
+                <span class="text-zinc-400 font-medium">Position Y</span>
+                <button type="button" data-reset="y" class="text-blue-400 font-mono tabular-nums font-semibold" id="val-y">0</button>
+              </div>
+              <input id="slider-y" type="range" min="-500" max="1500" step="1" class="pro-slider" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-0.5">
+              <span class="text-zinc-400 font-medium">Scale</span>
+              <button type="button" data-reset="scale" class="text-blue-400 font-mono tabular-nums font-semibold" id="val-scale">100%</button>
+            </div>
+            <input id="slider-scale" type="range" min="10" max="300" step="1" class="pro-slider" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-0.5">
+              <span class="text-zinc-400 font-medium">Rotation</span>
+              <button type="button" data-reset="rotation" class="text-blue-400 font-mono tabular-nums font-semibold" id="val-rotation">0°</button>
+            </div>
+            <input id="slider-rotation" type="range" min="-180" max="180" step="1" class="pro-slider" />
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button id="btn-center-layer" type="button" class="dock-btn flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-semibold text-zinc-200">
+              Center Layer
+            </button>
+            <button id="btn-delete-layer" type="button" class="dock-btn flex-1 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-400">
+              Delete Layer
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. PRO TEXT VIEW -->
+        <div id="view-text" class="hidden space-y-3">
+          <div class="flex gap-2">
+            <textarea id="text-input" rows="2" placeholder="Enter your headline..." class="flex-1 bg-zinc-950/80 border border-white/15 focus:border-blue-500 rounded-2xl px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none resize-none"></textarea>
+            <button id="btn-add-text-action" type="button" class="dock-btn px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shrink-0">
+              Add Text
+            </button>
+          </div>
+
+          <!-- Instant Font Selector -->
+          <div>
+            <div class="flex items-center justify-between text-[11px] text-zinc-400 font-medium mb-1.5">
+              <span>Typography</span>
+              <span id="active-font-label" class="text-blue-400 font-semibold">Montserrat</span>
+            </div>
+            <div id="font-selector" class="font-strip-scroll flex items-center gap-2 overflow-x-auto pb-1"></div>
+          </div>
+
+          <!-- Color & Text Controls -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto font-strip-scroll py-0.5" id="text-color-swatches"></div>
+            <label class="relative w-8 h-8 rounded-full border border-white/20 overflow-hidden shrink-0 cursor-pointer flex items-center justify-center bg-gradient-to-tr from-pink-500 via-blue-500 to-emerald-400">
+              <input id="text-color-picker" type="color" value="#ffffff" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-0.5">
+                <span class="text-zinc-400 font-medium">Font Size</span>
+                <span id="val-font-size" class="text-blue-400 font-mono tabular-nums font-semibold">80px</span>
+              </div>
+              <input id="slider-font-size" type="range" min="16" max="320" step="1" class="pro-slider" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-0.5">
+                <span class="text-zinc-400 font-medium">Letter Spacing</span>
+                <span id="val-letter-spacing" class="text-blue-400 font-mono tabular-nums font-semibold">0px</span>
+              </div>
+              <input id="slider-letter-spacing" type="range" min="-8" max="40" step="1" class="pro-slider" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center bg-zinc-950/80 border border-white/10 rounded-xl p-1 gap-1">
+              <button type="button" data-align="left" class="align-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400">Left</button>
+              <button type="button" data-align="center" class="align-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-600 text-white">Center</button>
+              <button type="button" data-align="right" class="align-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400">Right</button>
+            </div>
+            <button id="btn-new-text-mode" type="button" class="hidden dock-btn px-3 py-1.5 rounded-xl bg-zinc-800 border border-white/10 text-[11px] font-semibold text-zinc-200">
+              + New Layer
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. EFFECTS VIEW (Drop Shadow + Opacity) -->
+        <div id="view-effects" class="hidden space-y-3">
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-0.5">
+              <span class="text-zinc-400 font-medium">Layer Opacity</span>
+              <span id="val-opacity" class="text-blue-400 font-mono tabular-nums font-semibold">100%</span>
+            </div>
+            <input id="slider-opacity" type="range" min="5" max="100" step="1" class="pro-slider" />
+          </div>
+
+          <div class="flex items-center justify-between py-2 px-3 rounded-2xl bg-zinc-950/70 border border-white/10">
+            <div>
+              <div class="text-xs font-semibold text-white">Drop Shadow</div>
+              <div class="text-[10px] text-zinc-400">Real-time directional studio shadow</div>
+            </div>
+            <button id="toggle-shadow" type="button" role="switch" aria-checked="false" class="w-12 h-7 rounded-full bg-zinc-700 p-1 transition-colors relative">
+              <span id="toggle-shadow-knob" class="block w-5 h-5 rounded-full bg-white shadow transition-transform translate-x-0"></span>
+            </button>
+          </div>
+
+          <div id="shadow-controls" class="space-y-2.5 opacity-40 pointer-events-none transition-opacity">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-0.5">
+                  <span class="text-zinc-400 font-medium">Blur</span>
+                  <span id="val-shadow-blur" class="text-blue-400 font-mono tabular-nums font-semibold">18px</span>
+                </div>
+                <input id="slider-shadow-blur" type="range" min="0" max="80" step="1" class="pro-slider" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-0.5">
+                  <span class="text-zinc-400 font-medium">Intensity</span>
+                  <span id="val-shadow-opacity" class="text-blue-400 font-mono tabular-nums font-semibold">70%</span>
+                </div>
+                <input id="slider-shadow-opacity" type="range" min="0" max="100" step="1" class="pro-slider" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-0.5">
+                  <span class="text-zinc-400 font-medium">Offset X</span>
+                  <span id="val-shadow-x" class="text-blue-400 font-mono tabular-nums font-semibold">0px</span>
+                </div>
+                <input id="slider-shadow-x" type="range" min="-60" max="60" step="1" class="pro-slider" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-0.5">
+                  <span class="text-zinc-400 font-medium">Offset Y</span>
+                  <span id="val-shadow-y" class="text-blue-400 font-mono tabular-nums font-semibold">12px</span>
+                </div>
+                <input id="slider-shadow-y" type="range" min="-60" max="60" step="1" class="pro-slider" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-zinc-400 font-medium">Shadow Color</span>
+              <div class="flex items-center gap-2">
+                <button type="button" data-scolor="#000000" class="w-6 h-6 rounded-full bg-black border border-white/25"></button>
+                <button type="button" data-scolor="#3b82f6" class="w-6 h-6 rounded-full bg-blue-500 border border-white/25"></button>
+                <button type="button" data-scolor="#ffffff" class="w-6 h-6 rounded-full bg-white border border-white/25"></button>
+                <input id="shadow-color-picker" type="color" value="#000000" class="w-7 h-7 rounded-lg bg-transparent border border-white/20 cursor-pointer" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. LAYERS STACK VIEW -->
+        <div id="view-layers" class="hidden space-y-2">
+          <div id="layers-list" class="space-y-1.5"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- iOS-STYLE FLOATING BOTTOM DOCK TOOLBAR -->
+  <nav aria-label="Primary Tools" class="fixed bottom-0 inset-x-0 z-50 pointer-events-none px-3 pb-[calc(var(--safe-bottom)+12px)]">
+    <div class="pointer-events-auto max-w-md mx-auto bg-zinc-900/85 backdrop-blur-2xl border border-white/15 rounded-3xl px-2 py-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.85)] grid grid-cols-5 gap-1">
+      <label id="dock-bg" for="input-bg" role="button" tabindex="0" class="dock-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-300 hover:text-white hover:bg-white/5">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+        </svg>
+        <span class="text-[10px] font-medium tracking-tight">Background</span>
+      </label>
+
+      <label id="dock-png" for="input-png" role="button" tabindex="0" class="dock-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-300 hover:text-white hover:bg-white/5">
+        <svg class="w-5 h-5 mb-0.5 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
+        </svg>
+        <span class="text-[10px] font-medium tracking-tight">Add PNG</span>
+      </label>
+
+      <button id="dock-transform" type="button" data-panel="transform" class="dock-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-300 hover:text-white hover:bg-white/5">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>
+        </svg>
+        <span class="text-[10px] font-medium tracking-tight">Move/Scale</span>
+      </button>
+
+      <button id="dock-text" type="button" data-panel="text" class="dock-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-300 hover:text-white hover:bg-white/5">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>
+        </svg>
+        <span class="text-[10px] font-medium tracking-tight">Pro Text</span>
+      </button>
+
+      <button id="dock-effects" type="button" data-panel="effects" class="dock-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-300 hover:text-white hover:bg-white/5">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/>
+        </svg>
+        <span class="text-[10px] font-medium tracking-tight">Effects</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-16 inset-x-0 z-50 flex flex-col items-center gap-2 pointer-events-none px-4"></div>
+
+  <!-- VISUALLY HIDDEN FILE INPUTS (sr-only instead of display:none for mobile WebKit reliability) -->
+  <input id="input-bg" type="file" accept="image/*" class="sr-only" tabindex="-1" />
+  <input id="input-png" type="file" accept="image/png,image/*" multiple class="sr-only" tabindex="-1" />
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+       * 1. PWA MANIFEST BOOTSTRAP (Single-File Self-Contained)
+       * ========================================================= */
+      try {
+        const iconHref = document.getElementById('pwa-icon').href;
+        const manifest = {
+          name: 'Compositor PNG Pro - Mobile',
+          short_name: 'Compositor Pro',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#030406',
+          theme_color: '#030406',
+          orientation: 'portrait',
+          icons: [{ src: iconHref, sizes: '128x128', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+      } catch (_) {}
+
+      /* =========================================================
+       * 2. CONSTANTS & APPLICATION STATE
+       * ========================================================= */
+      const MAX_ARTBOARD_EDGE = 4096;
+      const MAX_FILE_BYTES = 35 * 1024 * 1024;
+      const MIN_ZOOM = 0.1;
+      const MAX_ZOOM = 4.0;
+      const IMAGE_EXT_REGEX = /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i;
+
+      const PRO_FONTS = [
+        { name: 'Montserrat', weight: '800' },
+        { name: 'Bebas Neue', weight: '400' },
+        { name: 'Anton', weight: '400' },
+        { name: 'Oswald', weight: '700' },
+        { name: 'Poppins', weight: '700' },
+        { name: 'Space Grotesk', weight: '700' },
+        { name: 'Playfair Display', weight: '700' },
+        { name: 'Syncopate', weight: '700' },
+        { name: 'Inter', weight: '700' }
+      ];
+
+      const TEXT_COLORS = [
+        '#ffffff', '#000000', '#3b82f6', '#ef4444',
+        '#f59e0b', '#10b981', '#ec4899', '#a855f7'
+      ];
+
+      const state = {
+        artboard: {
+          width: 1080,
+          height: 1080,
+          initialized: false
+        },
+        viewport: {
+          x: 0,
+          y: 0,
+          scale: 0.4
+        },
+        background: null, // { img, src, width, height, name }
+        layers: [],
+        selectedId: null,
+        activePanel: null, // 'transform' | 'text' | 'effects' | 'layers' | null
+        pendingTextFont: 'Montserrat',
+        pendingTextColor: '#ffffff',
+        pendingTextAlign: 'center',
+        history: []
+      };
+
+      const layerDomMap = new Map();
+      let confirmDeleteTimer = null;
+      let isConfirmingDelete = false;
+      let rafRenderQueued = false;
+
+      /* =========================================================
+       * 3. DOM REFERENCES
+       * ========================================================= */
+      const workspace = document.getElementById('workspace');
+      const viewportEl = document.getElementById('viewport');
+      const artboardEl = document.getElementById('artboard');
+      const bgImageEl = document.getElementById('bg-image');
+      const layersContainer = document.getElementById('layers-container');
+      const selectionOverlay = document.getElementById('selection-overlay');
+      const selectionBox = document.getElementById('selection-box');
+      const handleRotateStem = document.getElementById('handle-rotate-stem');
+      const handleRotate = document.getElementById('handle-rotate');
+      const handleScale = document.getElementById('handle-scale');
+      const emptyHint = document.getElementById('empty-hint');
+      const emptyHintCard = document.getElementById('empty-hint-card');
+      const artboardInfoEl = document.getElementById('artboard-info');
+      const fitIconEl = document.getElementById('fit-icon');
+      const layerCountBadge = document.getElementById('layer-count-badge');
+      const btnUndo = document.getElementById('btn-undo');
+
+      const drawer = document.getElementById('drawer');
+      const drawerTitle = document.getElementById('drawer-title');
+      const quickBar = document.getElementById('quick-bar');
+      const quickLayerName = document.getElementById('quick-layer-name');
+      const quickDelLabel = document.getElementById('quick-del-label');
+
+      const inputBg = document.getElementById('input-bg');
+      const inputPng = document.getElementById('input-png');
+
+      /* =========================================================
+       * 4. UTILITIES: HAPTICS, TOASTS, COLORS, UNDO
+       * ========================================================= */
+      function haptic(ms = 8) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch (_) {}
+        }
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const styles = {
+          info: 'bg-zinc-900/95 border-white/15 text-zinc-100',
+          success: 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200',
+          error: 'bg-red-950/90 border-red-500/40 text-red-200'
+        };
+        toast.className = `px-3.5 py-2 rounded-2xl border backdrop-blur-xl text-xs font-semibold shadow-2xl transition-all duration-300 opacity-0 -translate-y-2 ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.remove('opacity-0', '-translate-y-2');
+        });
+        setTimeout(() => {
+          toast.classList.add('opacity-0', '-translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 2600);
+      }
+
+      function hexToRgba(hex, opacityPct) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean.length === 3
+          ? clean.split('').map(c => c + c).join('')
+          : clean, 16);
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        const a = Math.max(0, Math.min(1, opacityPct / 100));
+        return `rgba(${r}, ${g}, ${b}, ${a})`;
+      }
+
+      function getSelectedLayer() {
+        return state.layers.find(l => l.id === state.selectedId) || null;
+      }
+
+      function pushHistory() {
+        const snapshot = {
+          artboard: { ...state.artboard },
+          background: state.background ? { ...state.background } : null,
+          selectedId: state.selectedId,
+          layers: state.layers.map(l => ({
+            ...l,
+            shadow: { ...l.shadow }
+          }))
+        };
+        state.history.push(snapshot);
+        if (state.history.length > 20) state.history.shift();
+        btnUndo.disabled = state.history.length === 0;
+      }
+
+      function undo() {
+        if (state.history.length === 0) return;
+        haptic(10);
+        const prev = state.history.pop();
+        state.artboard = prev.artboard;
+        state.background = prev.background;
+        state.layers = prev.layers;
+        state.selectedId = prev.selectedId;
+        btnUndo.disabled = state.history.length === 0;
+        rebuildAllLayerNodes();
+        syncBackgroundDom();
+        syncArtboardSize();
+        syncUI();
+        if (state.artboard.initialized) {
+          fitToScreen();
+        }
+        showToast('Action undone');
+      }
+
+      /* =========================================================
+       * 5. VIEWPORT & ARTBOARD LAYOUT ENGINE (60 FPS RAF)
+       * ========================================================= */
+      function queueRender() {
+        if (rafRenderQueued) return;
+        rafRenderQueued = true;
+        requestAnimationFrame(() => {
+          rafRenderQueued = false;
+          applyViewportTransform();
+          renderSelectionOverlay();
+        });
+      }
+
+      function applyViewportTransform() {
+        if (!state.artboard.initialized) {
+          artboardInfoEl.textContent = 'No Canvas';
+          fitIconEl.classList.add('hidden');
+          return;
+        }
+        const { x, y, scale } = state.viewport;
+        viewportEl.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+        artboardInfoEl.textContent = `${state.artboard.width}×${state.artboard.height} • ${Math.round(scale * 100)}%`;
+        fitIconEl.classList.remove('hidden');
+      }
+
+      function syncArtboardSize() {
+        viewportEl.classList.toggle('hidden', !state.artboard.initialized);
+        artboardEl.style.width = `${state.artboard.width}px`;
+        artboardEl.style.height = `${state.artboard.height}px`;
+        updateCoordinateSliderBounds();
+        queueRender();
+      }
+
+      function fitToScreen() {
+        if (!state.artboard.initialized) return;
+        const vw = workspace.clientWidth || window.innerWidth;
+        const vh = workspace.clientHeight || window.innerHeight;
+        const padX = 36;
+        const padTop = 92;
+        const padBottom = state.activePanel ? Math.min(vh * 0.45, 360) : 120;
+        const availW = Math.max(120, vw - padX * 2);
+        const availH = Math.max(120, vh - padTop - padBottom);
+
+        const scale = Math.max(
+          MIN_ZOOM,
+          Math.min(MAX_ZOOM, Math.min(availW / state.artboard.width, availH / state.artboard.height))
+        );
+
+        state.viewport.scale = scale;
+        state.viewport.x = (vw - state.artboard.width * scale) / 2;
+        state.viewport.y = padTop + (availH - state.artboard.height * scale) / 2;
+        queueRender();
+      }
+
+      function updateCoordinateSliderBounds() {
+        const sx = document.getElementById('slider-x');
+        const sy = document.getElementById('slider-y');
+        const padW = Math.round(state.artboard.width * 0.5);
+        const padH = Math.round(state.artboard.height * 0.5);
+        sx.min = -padW;
+        sx.max = state.artboard.width + padW;
+        sy.min = -padH;
+        sy.max = state.artboard.height + padH;
+      }
+
+      /* =========================================================
+       * 6. LAYER DOM CREATION & SYNCHRONIZATION
+       * ========================================================= */
+      function createLayerDom(layer) {
+        const outer = document.createElement('div');
+        outer.className = 'layer-node absolute top-0 left-0 pointer-events-auto cursor-grab active:cursor-grabbing';
+        outer.dataset.layerId = layer.id;
+
+        const inner = document.createElement('div');
+        inner.className = 'origin-center';
+
+        if (layer.type === 'image') {
+          const img = document.createElement('img');
+          img.src = layer.src;
+          img.alt = layer.name;
+          img.draggable = false;
+          img.className = 'block w-full h-full pointer-events-none select-none';
+          inner.style.width = `${layer.baseWidth}px`;
+          inner.style.height = `${layer.baseHeight}px`;
+          inner.appendChild(img);
+        } else {
+          const textEl = document.createElement('div');
+          textEl.className = 'whitespace-pre leading-[1.2] pointer-events-none select-none';
+          inner.appendChild(textEl);
+        }
+
+        outer.appendChild(inner);
+        layerDomMap.set(layer.id, { outer, inner });
+        return outer;
+      }
+
+      function updateLayerDom(layer) {
+        const entry = layerDomMap.get(layer.id);
+        if (!entry) return;
+        const { outer, inner } = entry;
+
+        outer.style.display = layer.visible === false ? 'none' : 'block';
+        outer.style.opacity = String(layer.opacity / 100);
+        outer.style.transform = `translate3d(${layer.x}px, ${layer.y}px, 0)`;
+
+        if (layer.shadow && layer.shadow.enabled) {
+          const rgba = hexToRgba(layer.shadow.color, layer.shadow.opacity);
+          outer.style.filter = `drop-shadow(${layer.shadow.offsetX}px ${layer.shadow.offsetY}px ${layer.shadow.blur}px ${rgba})`;
+        } else {
+          outer.style.filter = 'none';
+        }
+
+        if (layer.type === 'text') {
+          const textEl = inner.firstElementChild;
+          textEl.textContent = layer.text || ' ';
+          textEl.style.fontFamily = `"${layer.fontFamily}", sans-serif`;
+          textEl.style.fontWeight = layer.fontWeight || '700';
+          textEl.style.fontSize = `${layer.fontSize}px`;
+          textEl.style.color = layer.color;
+          textEl.style.textAlign = layer.textAlign || 'center';
+          textEl.style.letterSpacing = `${layer.letterSpacing || 0}px`;
+        }
+
+        inner.style.transform = `translate(-50%, -50%) rotate(${layer.rotation}deg) scale(${layer.scale / 100})`;
+      }
+
+      function rebuildAllLayerNodes() {
+        layersContainer.innerHTML = '';
+        layerDomMap.clear();
+        for (const layer of state.layers) {
+          const node = createLayerDom(layer);
+          layersContainer.appendChild(node);
+          updateLayerDom(layer);
+        }
+      }
+
+      function syncBackgroundDom() {
+        if (state.background) {
+          bgImageEl.src = state.background.src;
+          bgImageEl.classList.remove('hidden');
+        } else {
+          bgImageEl.removeAttribute('src');
+          bgImageEl.classList.add('hidden');
+        }
+      }
+
+      function renderSelectionOverlay() {
+        const layer = getSelectedLayer();
+        if (!state.artboard.initialized || !layer || layer.visible === false) {
+          selectionOverlay.classList.add('hidden');
+          return;
+        }
+
+        let baseW = layer.baseWidth;
+        let baseH = layer.baseHeight;
+
+        if (layer.type === 'text') {
+          const entry = layerDomMap.get(layer.id);
+          if (entry) {
+            baseW = Math.max(24, entry.inner.offsetWidth);
+            baseH = Math.max(24, entry.inner.offsetHeight);
+            layer._measuredW = baseW;
+            layer._measuredH = baseH;
+          }
+        }
+
+        const w = baseW * (layer.scale / 100);
+        const h = baseH * (layer.scale / 100);
+        const invScale = 1 / state.viewport.scale;
+
+        selectionOverlay.classList.remove('hidden');
+        selectionBox.style.width = `${w}px`;
+        selectionBox.style.height = `${h}px`;
+        selectionBox.style.transform = `translate3d(${layer.x}px, ${layer.y}px, 0) translate(-50%, -50%) rotate(${layer.rotation}deg)`;
+        selectionBox.style.boxShadow = `0 0 0 ${Math.max(1.5, 2 * invScale)}px #3b82f6, 0 0 0 ${Math.max(2.5, 3 * invScale)}px rgba(0,0,0,0.45)`;
+
+        const handleScale = Math.max(0.35, Math.min(3.5, invScale));
+        handleScaleElSize(handleScale);
+      }
+
+      function handleScaleElSize(s) {
+        const stemH = 26 * s;
+        handleRotateStem.style.width = `${Math.max(1.5, 2 * s)}px`;
+        handleRotateStem.style.height = `${stemH}px`;
+        handleRotateStem.style.top = `-${stemH}px`;
+        handleRotate.style.top = `-${stemH + 12 * s}px`;
+        handleRotate.style.transform = `translate(-50%, -50%) scale(${s})`;
+        handleScale.style.transform = `scale(${s})`;
+      }
+
+      /* =========================================================
+       * 7. LAYER SELECTION, ORDERING & UI SYNC
+       * ========================================================= */
+      function selectLayer(id) {
+        if (state.selectedId !== id) {
+          resetConfirmDelete();
+        }
+        state.selectedId = id;
+        const layer = getSelectedLayer();
+
+        if (!layer && state.activePanel && state.activePanel !== 'text' && state.activePanel !== 'layers') {
+          closeDrawer();
+        }
+
+        syncUI();
+      }
+
+      function syncUI() {
+        const hasCanvas = state.artboard.initialized || Boolean(state.background) || state.layers.length > 0;
+        emptyHint.classList.toggle('hidden', hasCanvas);
+        viewportEl.classList.toggle('hidden', !state.artboard.initialized);
+        layerCountBadge.textContent = String(state.layers.length);
+
+        const layer = getSelectedLayer();
+        if (layer && state.artboard.initialized) {
+          quickBar.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+          quickLayerName.textContent = layer.name;
+        } else {
+          quickBar.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+        }
+
+        syncTransformPanel(layer);
+        syncTextPanel(layer);
+        syncEffectsPanel(layer);
+        if (state.activePanel === 'layers') renderLayersList();
+
+        queueRender();
+      }
+
+      function syncTransformPanel(layer) {
+        if (!layer) return;
+        document.getElementById('slider-x').value = Math.round(layer.x);
+        document.getElementById('val-x').textContent = Math.round(layer.x);
+        document.getElementById('slider-y').value = Math.round(layer.y);
+        document.getElementById('val-y').textContent = Math.round(layer.y);
+        document.getElementById('slider-scale').value = Math.round(layer.scale);
+        document.getElementById('val-scale').textContent = `${Math.round(layer.scale)}%`;
+        document.getElementById('slider-rotation').value = Math.round(layer.rotation);
+        document.getElementById('val-rotation').textContent = `${Math.round(layer.rotation)}°`;
+      }
+
+      function syncTextPanel(layer) {
+        const isEditingText = layer && layer.type === 'text';
+        const input = document.getElementById('text-input');
+        const actionBtn = document.getElementById('btn-add-text-action');
+        const newModeBtn = document.getElementById('btn-new-text-mode');
+
+        if (isEditingText) {
+          if (document.activeElement !== input) input.value = layer.text;
+          actionBtn.classList.add('hidden');
+          newModeBtn.classList.remove('hidden');
+          document.getElementById('active-font-label').textContent = layer.fontFamily;
+          document.getElementById('slider-font-size').value = layer.fontSize;
+          document.getElementById('val-font-size').textContent = `${layer.fontSize}px`;
+          document.getElementById('slider-letter-spacing').value = layer.letterSpacing || 0;
+          document.getElementById('val-letter-spacing').textContent = `${layer.letterSpacing || 0}px`;
+          document.getElementById('text-color-picker').value = layer.color;
+          highlightActiveFont(layer.fontFamily);
+          highlightAlignBtn(layer.textAlign || 'center');
+        } else {
+          actionBtn.classList.remove('hidden');
+          newModeBtn.classList.add('hidden');
+          document.getElementById('active-font-label').textContent = state.pendingTextFont;
+          highlightActiveFont(state.pendingTextFont);
+          highlightAlignBtn(state.pendingTextAlign);
+        }
+      }
+
+      function syncEffectsPanel(layer) {
+        if (!layer) return;
+        document.getElementById('slider-opacity').value = layer.opacity;
+        document.getElementById('val-opacity').textContent = `${layer.opacity}%`;
+
+        const s = layer.shadow;
+        const toggle = document.getElementById('toggle-shadow');
+        const knob = document.getElementById('toggle-shadow-knob');
+        const controls = document.getElementById('shadow-controls');
+
+        toggle.setAttribute('aria-checked', String(s.enabled));
+        toggle.classList.toggle('bg-blue-600', s.enabled);
+        toggle.classList.toggle('bg-zinc-700', !s.enabled);
+        knob.classList.toggle('translate-x-5', s.enabled);
+        knob.classList.toggle('translate-x-0', !s.enabled);
+
+        controls.classList.toggle('opacity-40', !s.enabled);
+        controls.classList.toggle('pointer-events-none', !s.enabled);
+
+        document.getElementById('slider-shadow-blur').value = s.blur;
+        document.getElementById('val-shadow-blur').textContent = `${s.blur}px`;
+        document.getElementById('slider-shadow-opacity').value = s.opacity;
+        document.getElementById('val-shadow-opacity').textContent = `${s.opacity}%`;
+        document.getElementById('slider-shadow-x').value = s.offsetX;
+        document.getElementById('val-shadow-x').textContent = `${s.offsetX}px`;
+        document.getElementById('slider-shadow-y').value = s.offsetY;
+        document.getElementById('val-shadow-y').textContent = `${s.offsetY}px`;
+        document.getElementById('shadow-color-picker').value = s.color;
+      }
+
+      /* =========================================================
+       * 8. DRAWER & DOCK CONTROLLER
+       * ========================================================= */
+      function openDrawer(panel) {
+        if (state.activePanel === panel) {
+          closeDrawer();
+          return;
+        }
+
+        if ((panel === 'transform' || panel === 'effects') && !getSelectedLayer()) {
+          if (state.layers.length > 0) {
+            selectLayer(state.layers[state.layers.length - 1].id);
+          } else {
+            showToast('Add a PNG or Text layer first', 'info');
+            return;
+          }
+        }
+
+        haptic(6);
+        state.activePanel = panel;
+
+        const titles = {
+          transform: 'Move, Scale & Rotate',
+          text: 'Pro Typography Studio',
+          effects: 'Effects & Drop Shadow',
+          layers: 'Layer Stack'
+        };
+        drawerTitle.textContent = titles[panel] || 'Edit';
+
+        ['transform', 'text', 'effects', 'layers'].forEach(v => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== panel);
+        });
+
+        document.querySelectorAll('[data-panel]').forEach(btn => {
+          const active = btn.dataset.panel === panel;
+          btn.classList.toggle('bg-white/10', active);
+          btn.classList.toggle('text-blue-400', active);
+        });
+
+        drawer.classList.remove('translate-y-full');
+        syncUI();
+      }
+
+      function closeDrawer() {
+        state.activePanel = null;
+        drawer.classList.add('translate-y-full');
+        document.querySelectorAll('[data-panel]').forEach(btn => {
+          btn.classList.remove('bg-white/10', 'text-blue-400');
+        });
+      }
+
+      /* =========================================================
+       * 9. FILE LOADING WITH ROBUST MOBILE ERROR HANDLING
+       * ========================================================= */
+      function isValidImageFile(file) {
+        if (!file) return false;
+        if (file.type && file.type.startsWith('image/')) return true;
+        // Fallback for Android / cloud file pickers that omit MIME type
+        return IMAGE_EXT_REGEX.test(file.name || '');
+      }
+
+      function readImageFile(file) {
+        return new Promise((resolve, reject) => {
+          if (!isValidImageFile(file)) {
+            return reject(new Error(`"${file?.name || 'File'}" is not a supported image.`));
+          }
+          if (file.size > MAX_FILE_BYTES) {
+            return reject(new Error(`"${file.name}" exceeds 35 MB mobile limit.`));
+          }
+
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error(`Failed to read "${file.name}".`));
+          reader.onabort = () => reject(new Error(`Reading "${file.name}" was aborted.`));
+          reader.onload = () => {
+            const dataUrl = reader.result;
+            if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) {
+              return reject(new Error(`Invalid image data in "${file.name}".`));
+            }
+
+            const img = new Image();
+            img.onload = () => {
+              if (!img.naturalWidth || !img.naturalHeight) {
+                return reject(new Error(`Image "${file.name}" has invalid dimensions.`));
+              }
+
+              // Safely cap textures above 4096px edge for mobile WebKit canvas reliability
+              if (img.naturalWidth > MAX_ARTBOARD_EDGE || img.naturalHeight > MAX_ARTBOARD_EDGE) {
+                const ratio = Math.min(MAX_ARTBOARD_EDGE / img.naturalWidth, MAX_ARTBOARD_EDGE / img.naturalHeight);
+                const w = Math.max(1, Math.round(img.naturalWidth * ratio));
+                const h = Math.max(1, Math.round(img.naturalHeight * ratio));
+                try {
+                  const c = document.createElement('canvas');
+                  c.width = w;
+                  c.height = h;
+                  const cx = c.getContext('2d');
+                  cx.imageSmoothingEnabled = true;
+                  cx.imageSmoothingQuality = 'high';
+                  cx.drawImage(img, 0, 0, w, h);
+                  const safeUrl = c.toDataURL('image/png');
+                  const safeImg = new Image();
+                  safeImg.onload = () => resolve({ img: safeImg, src: safeUrl, width: w, height: h, downscaled: true });
+                  safeImg.onerror = () => reject(new Error(`Failed to optimize "${file.name}".`));
+                  safeImg.src = safeUrl;
+                } catch (err) {
+                  reject(new Error(`Image "${file.name}" too large for GPU memory.`));
+                }
+              } else {
+                resolve({ img, src: dataUrl, width: img.naturalWidth, height: img.naturalHeight, downscaled: false });
+              }
+            };
+            img.onerror = () => reject(new Error(`Corrupted or unsupported image "${file.name}".`));
+            img.src = dataUrl;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleBackgroundUpload(file) {
+        if (!file) return;
+        try {
+          const loaded = await readImageFile(file);
+          pushHistory();
+
+          state.artboard.width = loaded.width;
+          state.artboard.height = loaded.height;
+          state.artboard.initialized = true;
+          state.background = {
+            img: loaded.img,
+            src: loaded.src,
+            width: loaded.width,
+            height: loaded.height,
+            name: file.name || 'Background'
+          };
+
+          syncBackgroundDom();
+          syncArtboardSize();
+          syncUI();
+          fitToScreen();
+          haptic(12);
+          showToast(
+            loaded.downscaled
+              ? `Background fitted to ${loaded.width}×${loaded.height} (optimized)`
+              : `Background loaded (${loaded.width}×${loaded.height})`,
+            'success'
+          );
+        } catch (err) {
+          showToast(err.message || 'Could not load background', 'error');
+        }
+      }
+
+      async function handlePngUploads(fileList) {
+        const list = Array.from(fileList || []);
+        if (!list.length) return;
+
+        let historySaved = false;
+        let addedCount = 0;
+
+        for (let i = 0; i < list.length; i++) {
+          const file = list[i];
+          try {
+            const loaded = await readImageFile(file);
+            if (!historySaved) {
+              pushHistory();
+              historySaved = true;
+            }
+
+            const wasInitialized = state.artboard.initialized;
+            if (!wasInitialized && !state.background && state.layers.length === 0) {
+              state.artboard.width = loaded.width;
+              state.artboard.height = loaded.height;
+              state.artboard.initialized = true;
+              syncArtboardSize();
+            }
+
+            // Use 1:1 natural sizing when initializing artboard; smart-fit subsequent oversized PNGs
+            const maxDimRatio = Math.max(
+              loaded.width / state.artboard.width,
+              loaded.height / state.artboard.height
+            );
+            const fitFactor = !wasInitialized ? 1 : (maxDimRatio > 0.75 ? 0.65 / maxDimRatio : 1);
+            const baseWidth = Math.max(1, Math.round(loaded.width * fitFactor));
+            const baseHeight = Math.max(1, Math.round(loaded.height * fitFactor));
+
+            const cascade = addedCount * Math.round(Math.min(state.artboard.width, state.artboard.height) * 0.03);
+
+            const layer = {
+              id: `layer-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              type: 'image',
+              name: (file.name || 'PNG Layer').replace(/\.[^.]+$/, '') || 'PNG Layer',
+              img: loaded.img,
+              src: loaded.src,
+              baseWidth,
+              baseHeight,
+              x: Math.round(state.artboard.width / 2) + cascade,
+              y: Math.round(state.artboard.height / 2) + cascade,
+              scale: 100,
+              rotation: 0,
+              opacity: 100,
+              visible: true,
+              shadow: {
+                enabled: false,
+                blur: 20,
+                offsetX: 0,
+                offsetY: 12,
+                color: '#000000',
+                opacity: 70
+              }
+            };
+
+            state.layers.push(layer);
+            const node = createLayerDom(layer);
+            layersContainer.appendChild(node);
+            updateLayerDom(layer);
+            state.selectedId = layer.id;
+            addedCount++;
+          } catch (err) {
+            showToast(err.message || 'Failed to load PNG', 'error');
+          }
+        }
+
+        if (addedCount > 0) {
+          haptic(12);
+          syncArtboardSize();
+          syncUI();
+          fitToScreen();
+          showToast(addedCount > 1 ? `Added ${addedCount} PNG layers` : 'PNG layer added', 'success');
+        }
+      }
+
+      /* =========================================================
+       * 10. PRO TEXT ENGINE
+       * ========================================================= */
+      function initFontSelector() {
+        const container = document.getElementById('font-selector');
+        PRO_FONTS.forEach(f => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.font = f.name;
+          btn.className = 'font-chip shrink-0 px-3 py-1.5 rounded-xl border border-white/10 bg-zinc-950/80 text-xs text-zinc-200 transition-colors';
+          btn.style.fontFamily = `"${f.name}", sans-serif`;
+          btn.style.fontWeight = f.weight;
+          btn.textContent = f.name;
+          btn.addEventListener('click', () => {
+            haptic(5);
+            state.pendingTextFont = f.name;
+            const layer = getSelectedLayer();
+            if (layer && layer.type === 'text') {
+              pushHistory();
+              layer.fontFamily = f.name;
+              layer.fontWeight = f.weight;
+              updateLayerDom(layer);
+              syncUI();
+            } else {
+              document.getElementById('active-font-label').textContent = f.name;
+              highlightActiveFont(f.name);
+            }
+          });
+          container.appendChild(btn);
+        });
+
+        const swatchContainer = document.getElementById('text-color-swatches');
+        TEXT_COLORS.forEach(hex => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-6 h-6 rounded-full border border-white/25 shrink-0 dock-btn';
+          btn.style.backgroundColor = hex;
+          btn.addEventListener('click', () => applyTextColor(hex));
+          swatchContainer.appendChild(btn);
+        });
+      }
+
+      function highlightActiveFont(fontName) {
+        document.querySelectorAll('.font-chip').forEach(btn => {
+          const active = btn.dataset.font === fontName;
+          btn.classList.toggle('border-blue-500', active);
+          btn.classList.toggle('bg-blue-500/20', active);
+          btn.classList.toggle('text-white', active);
+        });
+      }
+
+      function highlightAlignBtn(align) {
+        document.querySelectorAll('.align-btn').forEach(btn => {
+          const active = btn.dataset.align === align;
+          btn.classList.toggle('bg-blue-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+      }
+
+      function applyTextColor(hex) {
+        haptic(5);
+        state.pendingTextColor = hex;
+        document.getElementById('text-color-picker').value = hex;
+        const layer = getSelectedLayer();
+        if (layer && layer.type === 'text') {
+          layer.color = hex;
+          updateLayerDom(layer);
+          queueRender();
+        }
+      }
+
+      function createTextLayer(rawText) {
+        const text = (rawText || '').trim() || 'COMPOSITOR PRO';
+        const fontDef = PRO_FONTS.find(f => f.name === state.pendingTextFont) || PRO_FONTS[0];
+
+        pushHistory();
+
+        const justInitialized = !state.artboard.initialized;
+        if (justInitialized) {
+          state.artboard.width = 1080;
+          state.artboard.height = 1080;
+          state.artboard.initialized = true;
+          syncArtboardSize();
+        }
+
+        const baseFontSize = Math.max(28, Math.round(Math.min(state.artboard.width, state.artboard.height) * 0.085));
+
+        const layer = {
+          id: `layer-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          type: 'text',
+          name: text.split('\n')[0].slice(0, 18) || 'Text',
+          text,
+          fontFamily: fontDef.name,
+          fontWeight: fontDef.weight,
+          fontSize: Number(document.getElementById('slider-font-size').value) || baseFontSize,
+          letterSpacing: Number(document.getElementById('slider-letter-spacing').value) || 0,
+          color: state.pendingTextColor,
+          textAlign: state.pendingTextAlign,
+          x: Math.round(state.artboard.width / 2),
+          y: Math.round(state.artboard.height / 2),
+          scale: 100,
+          rotation: 0,
+          opacity: 100,
+          visible: true,
+          shadow: {
+            enabled: false,
+            blur: 18,
+            offsetX: 0,
+            offsetY: 10,
+            color: '#000000',
+            opacity: 75
+          }
+        };
+
+        state.layers.push(layer);
+        const node = createLayerDom(layer);
+        layersContainer.appendChild(node);
+        updateLayerDom(layer);
+        state.selectedId = layer.id;
+        haptic(12);
+        syncUI();
+        if (justInitialized) fitToScreen();
+        showToast('Text layer added', 'success');
+      }
+
+      /* =========================================================
+       * 11. MULTI-TOUCH POINTER EVENTS ENGINE (60 FPS PAN/PINCH/DRAG)
+       * ========================================================= */
+      const activePointers = new Map();
+      let gesture = null;
+
+      function getPointerDistance(p1, p2) {
+        return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      }
+
+      function getPointerMidpoint(p1, p2) {
+        return { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+      }
+
+      function clientToArtboard(clientX, clientY) {
+        const rect = workspace.getBoundingClientRect();
+        const wx = clientX - rect.left;
+        const wy = clientY - rect.top;
+        return {
+          x: (wx - state.viewport.x) / state.viewport.scale,
+          y: (wy - state.viewport.y) / state.viewport.scale
+        };
+      }
+
+      workspace.addEventListener('pointerdown', (e) => {
+        if (!state.artboard.initialized) return;
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+        try { workspace.setPointerCapture(e.pointerId); } catch (_) {}
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.max(10, getPointerDistance(pts[0], pts[1]));
+          const mid = getPointerMidpoint(pts[0], pts[1]);
+          gesture = {
+            mode: 'pinch',
+            startDist: dist,
+            startScale: state.viewport.scale,
+            prevMid: mid,
+            startX: state.viewport.x,
+            startY: state.viewport.y
+          };
+          return;
+        }
+
+        if (activePointers.size === 1) {
+          const handleEl = e.target.closest('[data-handle]');
+          const selected = getSelectedLayer();
+
+          if (handleEl && selected) {
+            const handleType = handleEl.dataset.handle;
+            pushHistory();
+            const artPt = clientToArtboard(e.clientX, e.clientY);
+            if (handleType === 'scale') {
+              const startRadius = Math.max(10, Math.hypot(artPt.x - selected.x, artPt.y - selected.y));
+              gesture = {
+                mode: 'handle-scale',
+                layer: selected,
+                startRadius,
+                startScale: selected.scale
+              };
+            } else if (handleType === 'rotate') {
+              const startAngle = Math.atan2(artPt.y - selected.y, artPt.x - selected.x) * (180 / Math.PI);
+              gesture = {
+                mode: 'handle-rotate',
+                layer: selected,
+                startAngle,
+                startRotation: selected.rotation
+              };
+            }
+            return;
+          }
+
+          const layerNode = e.target.closest('[data-layer-id]');
+          if (layerNode) {
+            const id = layerNode.dataset.layerId;
+            if (state.selectedId !== id) {
+              haptic(6);
+              selectLayer(id);
+            }
+            const layer = getSelectedLayer();
+            gesture = {
+              mode: 'drag-layer',
+              layer,
+              startClientX: e.clientX,
+              startClientY: e.clientY,
+              startLayerX: layer.x,
+              startLayerY: layer.y,
+              didMove: false,
+              historySaved: false
+            };
+            return;
+          }
+
+          gesture = {
+            mode: 'pan-workspace',
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            startViewX: state.viewport.x,
+            startViewY: state.viewport.y,
+            didMove: false
+          };
+        }
+      });
+
+      workspace.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (!gesture) return;
+
+        if (gesture.mode === 'pinch' && activePointers.size >= 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.max(10, getPointerDistance(pts[0], pts[1]));
+          const mid = getPointerMidpoint(pts[0], pts[1]);
+
+          const rect = workspace.getBoundingClientRect();
+          const midLocalX = mid.x - rect.left;
+          const midLocalY = mid.y - rect.top;
+
+          const prevScale = state.viewport.scale;
+          const nextScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, gesture.startScale * (dist / gesture.startDist)));
+
+          const panDx = mid.x - gesture.prevMid.x;
+          const panDy = mid.y - gesture.prevMid.y;
+
+          state.viewport.x += panDx;
+          state.viewport.y += panDy;
+          state.viewport.x = midLocalX - (midLocalX - state.viewport.x) * (nextScale / prevScale);
+          state.viewport.y = midLocalY - (midLocalY - state.viewport.y) * (nextScale / prevScale);
+          state.viewport.scale = nextScale;
+
+          gesture.prevMid = mid;
+          queueRender();
+          return;
+        }
+
+        if (activePointers.size !== 1) return;
+
+        if (gesture.mode === 'pan-workspace') {
+          const dx = e.clientX - gesture.startClientX;
+          const dy = e.clientY - gesture.startClientY;
+          if (Math.hypot(dx, dy) > 4) gesture.didMove = true;
+          state.viewport.x = gesture.startViewX + dx;
+          state.viewport.y = gesture.startViewY + dy;
+          queueRender();
+          return;
+        }
+
+        if (gesture.mode === 'drag-layer' && gesture.layer) {
+          const dxScreen = e.clientX - gesture.startClientX;
+          const dyScreen = e.clientY - gesture.startClientY;
+          if (!gesture.didMove && Math.hypot(dxScreen, dyScreen) < 3) return;
+
+          if (!gesture.historySaved) {
+            pushHistory();
+            gesture.historySaved = true;
+          }
+          gesture.didMove = true;
+          gesture.layer.x = gesture.startLayerX + dxScreen / state.viewport.scale;
+          gesture.layer.y = gesture.startLayerY + dyScreen / state.viewport.scale;
+          updateLayerDom(gesture.layer);
+          if (state.activePanel === 'transform') syncTransformPanel(gesture.layer);
+          queueRender();
+          return;
+        }
+
+        if (gesture.mode === 'handle-scale' && gesture.layer) {
+          const artPt = clientToArtboard(e.clientX, e.clientY);
+          const radius = Math.max(8, Math.hypot(artPt.x - gesture.layer.x, artPt.y - gesture.layer.y));
+          const nextScale = Math.max(10, Math.min(300, Math.round(gesture.startScale * (radius / gesture.startRadius))));
+          gesture.layer.scale = nextScale;
+          updateLayerDom(gesture.layer);
+          if (state.activePanel === 'transform') syncTransformPanel(gesture.layer);
+          queueRender();
+          return;
+        }
+
+        if (gesture.mode === 'handle-rotate' && gesture.layer) {
+          const artPt = clientToArtboard(e.clientX, e.clientY);
+          const angle = Math.atan2(artPt.y - gesture.layer.y, artPt.x - gesture.layer.x) * (180 / Math.PI);
+          let rot = Math.round(gesture.startRotation + (angle - gesture.startAngle));
+          while (rot > 180) rot -= 360;
+          while (rot < -180) rot += 360;
+          for (const snap of [-180, -90, 0, 90, 180]) {
+            if (Math.abs(rot - snap) <= 3) { rot = snap; break; }
+          }
+          gesture.layer.rotation = rot;
+          updateLayerDom(gesture.layer);
+          if (state.activePanel === 'transform') syncTransformPanel(gesture.layer);
+          queueRender();
+        }
+      });
+
+      function onPointerEnd(e) {
+        activePointers.delete(e.pointerId);
+
+        if (gesture && gesture.mode === 'pan-workspace' && !gesture.didMove && activePointers.size === 0) {
+          if (state.selectedId) selectLayer(null);
+        }
+
+        if (activePointers.size === 0 || (activePointers.size === 1 && gesture && gesture.mode === 'pinch')) {
+          gesture = null;
+        }
+      }
+
+      workspace.addEventListener('pointerup', onPointerEnd);
+      workspace.addEventListener('pointercancel', onPointerEnd);
+      window.addEventListener('blur', () => {
+        activePointers.clear();
+        gesture = null;
+      });
+
+      // Desktop trackpad / mouse-wheel zoom support
+      workspace.addEventListener('wheel', (e) => {
+        if (!state.artboard.initialized) return;
+        e.preventDefault();
+        const rect = workspace.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        const prevScale = state.viewport.scale;
+        const factor = e.deltaY < 0 ? 1.09 : 0.92;
+        const nextScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, prevScale * factor));
+        state.viewport.x = cx - (cx - state.viewport.x) * (nextScale / prevScale);
+        state.viewport.y = cy - (cy - state.viewport.y) * (nextScale / prevScale);
+        state.viewport.scale = nextScale;
+        queueRender();
+      }, { passive: false });
+
+      // Drag & Drop image support anywhere on the viewport
+      document.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (!state.artboard.initialized) {
+          emptyHintCard.classList.add('ring-2', 'ring-blue-500');
+        }
+      });
+      document.addEventListener('dragleave', (e) => {
+        if (e.relatedTarget === null) {
+          emptyHintCard.classList.remove('ring-2', 'ring-blue-500');
+        }
+      });
+      document.addEventListener('drop', (e) => {
+        e.preventDefault();
+        emptyHintCard.classList.remove('ring-2', 'ring-blue-500');
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) {
+          handlePngUploads(files);
+        }
+      });
+
+      /* =========================================================
+       * 12. LAYER ACTIONS (DELETE, DUPLICATE, ORDER, STACK)
+       * ========================================================= */
+      function resetConfirmDelete() {
+        isConfirmingDelete = false;
+        clearTimeout(confirmDeleteTimer);
+        quickDelLabel.classList.add('hidden');
+        document.getElementById('btn-delete-layer').textContent = 'Delete Layer';
+      }
+
+      function requestDeleteSelectedLayer() {
+        const layer = getSelectedLayer();
+        if (!layer) return;
+
+        if (!isConfirmingDelete) {
+          haptic(8);
+          isConfirmingDelete = true;
+          quickDelLabel.classList.remove('hidden');
+          document.getElementById('btn-delete-layer').textContent = 'Tap Again to Confirm';
+          clearTimeout(confirmDeleteTimer);
+          confirmDeleteTimer = setTimeout(resetConfirmDelete, 2800);
+          return;
+        }
+
+        pushHistory();
+        resetConfirmDelete();
+        state.layers = state.layers.filter(l => l.id !== layer.id);
+        const entry = layerDomMap.get(layer.id);
+        if (entry) entry.outer.remove();
+        layerDomMap.delete(layer.id);
+        state.selectedId = state.layers.length ? state.layers[state.layers.length - 1].id : null;
+        haptic(15);
+        syncUI();
+        showToast('Layer deleted');
+      }
+
+      function duplicateSelectedLayer() {
+        const layer = getSelectedLayer();
+        if (!layer) return;
+        pushHistory();
+        const copy = {
+          ...layer,
+          id: `layer-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: `${layer.name} Copy`,
+          x: layer.x + 28,
+          y: layer.y + 28,
+          shadow: { ...layer.shadow }
+        };
+        state.layers.push(copy);
+        const node = createLayerDom(copy);
+        layersContainer.appendChild(node);
+        updateLayerDom(copy);
+        selectLayer(copy.id);
+        haptic(10);
+        showToast('Layer duplicated');
+      }
+
+      function moveLayerOrder(delta) {
+        const idx = state.layers.findIndex(l => l.id === state.selectedId);
+        if (idx === -1) return;
+        const targetIdx = idx + delta;
+        if (targetIdx < 0 || targetIdx >= state.layers.length) return;
+        pushHistory();
+        const [item] = state.layers.splice(idx, 1);
+        state.layers.splice(targetIdx, 0, item);
+        rebuildAllLayerNodes();
+        syncUI();
+        haptic(6);
+      }
+
+      function renderLayersList() {
+        const listEl = document.getElementById('layers-list');
+        listEl.innerHTML = '';
+
+        const reversed = [...state.layers].reverse();
+        if (reversed.length === 0 && !state.background) {
+          listEl.innerHTML = '<p class="text-xs text-zinc-500 text-center py-4">No layers yet. Load a Background or Add PNG below.</p>';
+          return;
+        }
+
+        reversed.forEach(layer => {
+          const isSelected = layer.id === state.selectedId;
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2 px-3 py-2 rounded-2xl border transition-colors ${isSelected ? 'bg-blue-500/15 border-blue-500/40' : 'bg-zinc-950/70 border-white/10'}`;
+
+          const left = document.createElement('button');
+          left.type = 'button';
+          left.className = 'flex-1 flex items-center gap-2.5 text-left min-w-0';
+          left.innerHTML = `
+            <span class="w-7 h-7 rounded-xl bg-zinc-800 border border-white/10 flex items-center justify-center text-[11px] font-bold shrink-0 ${layer.type === 'text' ? 'text-blue-400' : 'text-emerald-400'}">
+              ${layer.type === 'text' ? 'T' : 'PNG'}
+            </span>
+            <span class="text-xs font-semibold text-zinc-100 truncate">${escapeHtml(layer.name)}</span>
+          `;
+          left.addEventListener('click', () => {
+            haptic(6);
+            selectLayer(layer.id);
+          });
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-1';
+
+          const eyeBtn = document.createElement('button');
+          eyeBtn.type = 'button';
+          eyeBtn.className = `w-7 h-7 rounded-xl flex items-center justify-center ${layer.visible === false ? 'text-zinc-600' : 'text-zinc-300 hover:bg-white/10'}`;
+          eyeBtn.innerHTML = layer.visible === false
+            ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>'
+            : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+          eyeBtn.addEventListener('click', () => {
+            pushHistory();
+            layer.visible = layer.visible === false ? true : false;
+            updateLayerDom(layer);
+            syncUI();
+          });
+
+          right.appendChild(eyeBtn);
+          row.appendChild(left);
+          row.appendChild(right);
+          listEl.appendChild(row);
+        });
+
+        if (state.background) {
+          const bgRow = document.createElement('div');
+          bgRow.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-zinc-950/60 border border-white/10';
+          bgRow.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-xl bg-zinc-800 border border-white/10 flex items-center justify-center text-[10px] font-bold text-amber-400 shrink-0">BG</span>
+              <span class="text-xs font-medium text-zinc-300 truncate">${escapeHtml(state.background.name || 'Background')}</span>
+            </div>
+            <button id="btn-remove-bg" type="button" class="text-[11px] font-semibold text-red-400 hover:text-red-300 px-2 py-1 rounded-lg bg-red-500/10">Remove</button>
+          `;
+          bgRow.querySelector('#btn-remove-bg').addEventListener('click', () => {
+            pushHistory();
+            state.background = null;
+            syncBackgroundDom();
+            syncUI();
+            showToast('Background removed (transparent canvas)');
+          });
+          listEl.appendChild(bgRow);
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[m]);
+      }
+
+      /* =========================================================
+       * 13. HIGH-DEFINITION CLIENT-SIDE EXPORT ENGINE (CANVAS 2D)
+       * ========================================================= */
+      async function exportHighResPng() {
+        if (!state.artboard.initialized || (!state.background && state.layers.length === 0)) {
+          showToast('Load a background or PNG before exporting', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('btn-export');
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span>Rendering...</span>';
+
+        try {
+          const textFonts = state.layers
+            .filter(l => l.type === 'text' && l.visible !== false)
+            .map(l => document.fonts.load(`${l.fontWeight || '700'} 48px "${l.fontFamily}"`));
+          await Promise.all([document.fonts.ready, ...textFonts]);
+
+          const { width, height } = state.artboard;
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext('2d', { alpha: true });
+          if (!ctx) throw new Error('Canvas 2D context unavailable.');
+
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.clearRect(0, 0, width, height);
+
+          if (state.background && state.background.img) {
+            ctx.drawImage(state.background.img, 0, 0, width, height);
+          }
+
+          for (const layer of state.layers) {
+            if (layer.visible === false) continue;
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, layer.opacity / 100));
+
+            if (layer.shadow && layer.shadow.enabled) {
+              ctx.shadowColor = hexToRgba(layer.shadow.color, layer.shadow.opacity);
+              ctx.shadowBlur = layer.shadow.blur;
+              ctx.shadowOffsetX = layer.shadow.offsetX;
+              ctx.shadowOffsetY = layer.shadow.offsetY;
+            }
+
+            ctx.translate(layer.x, layer.y);
+            ctx.rotate((layer.rotation * Math.PI) / 180);
+            const s = layer.scale / 100;
+            ctx.scale(s, s);
+
+            if (layer.type === 'image' && layer.img) {
+              ctx.drawImage(
+                layer.img,
+                -layer.baseWidth / 2,
+                -layer.baseHeight / 2,
+                layer.baseWidth,
+                layer.baseHeight
+              );
+            } else if (layer.type === 'text') {
+              const fontSize = layer.fontSize;
+              const lineHeight = fontSize * 1.2;
+              const lines = (layer.text || '').split('\n');
+
+              ctx.font = `${layer.fontWeight || '700'} ${fontSize}px "${layer.fontFamily}", sans-serif`;
+              ctx.fillStyle = layer.color;
+              ctx.textBaseline = 'middle';
+              if ('letterSpacing' in ctx) {
+                ctx.letterSpacing = `${layer.letterSpacing || 0}px`;
+              }
+
+              const align = layer.textAlign || 'center';
+              ctx.textAlign = align;
+
+              let maxWidth = 0;
+              for (const line of lines) {
+                const w = ctx.measureText(line).width;
+                if (w > maxWidth) maxWidth = w;
+              }
+
+              const offsetX = align === 'left' ? -maxWidth / 2 : align === 'right' ? maxWidth / 2 : 0;
+              const startY = -((lines.length - 1) * lineHeight) / 2;
+
+              lines.forEach((line, idx) => {
+                ctx.fillText(line, offsetX, startY + idx * lineHeight);
+              });
+            }
+
+            ctx.restore();
+          }
+
+          const filename = `compositor-pro-${width}x${height}.png`;
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1.0));
+
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            triggerDownload(url, filename);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+          } else {
+            const dataUrl = canvas.toDataURL('image/png', 1.0);
+            triggerDownload(dataUrl, filename);
+          }
+
+          haptic(18);
+          showToast(`Exported ${filename}`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || 'Export failed. Try smaller artboard.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
+      }
+
+      function triggerDownload(href, filename) {
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      /* =========================================================
+       * 14. EVENT BINDINGS FOR DOCK, DRAWER, FILE INPUTS & SLIDERS
+       * ========================================================= */
+      function bindUIEvents() {
+        // Haptic + keyboard support for native <label> dock triggers
+        ['dock-bg', 'dock-png'].forEach(id => {
+          const label = document.getElementById(id);
+          label.addEventListener('click', () => haptic(6));
+          label.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              document.getElementById(label.getAttribute('for')).click();
+            }
+          });
+        });
+
+        document.getElementById('dock-transform').addEventListener('click', () => openDrawer('transform'));
+        document.getElementById('dock-text').addEventListener('click', () => openDrawer('text'));
+        document.getElementById('dock-effects').addEventListener('click', () => openDrawer('effects'));
+
+        // Header buttons
+        document.getElementById('btn-layers-panel').addEventListener('click', () => openDrawer('layers'));
+        document.getElementById('btn-close-drawer').addEventListener('click', () => { haptic(5); closeDrawer(); });
+        document.getElementById('btn-fit-screen').addEventListener('click', () => {
+          if (!state.artboard.initialized) return;
+          haptic(6);
+          fitToScreen();
+        });
+        document.getElementById('btn-undo').addEventListener('click', undo);
+        document.getElementById('btn-export').addEventListener('click', exportHighResPng);
+
+        // Quick action bar
+        document.getElementById('quick-btn-up').addEventListener('click', () => moveLayerOrder(1));
+        document.getElementById('quick-btn-down').addEventListener('click', () => moveLayerOrder(-1));
+        document.getElementById('quick-btn-dup').addEventListener('click', duplicateSelectedLayer);
+        document.getElementById('quick-btn-del').addEventListener('click', requestDeleteSelectedLayer);
+
+        // File inputs: copy File/FileList BEFORE resetting input.value
+        inputBg.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (file) handleBackgroundUpload(file);
+        });
+
+        inputPng.addEventListener('change', (e) => {
+          const files = e.target.files ? Array.from(e.target.files) : [];
+          e.target.value = '';
+          if (files.length > 0) handlePngUploads(files);
+        });
+
+        // Transform & Effects sliders
+        const bindSlider = (id, prop, suffix = '', isShadow = false) => {
+          const el = document.getElementById(id);
+          let historyPushedForSlide = false;
+          el.addEventListener('pointerdown', () => { historyPushedForSlide = false; });
+          el.addEventListener('input', () => {
+            const layer = getSelectedLayer();
+            if (!layer) return;
+            if (!historyPushedForSlide) {
+              pushHistory();
+              historyPushedForSlide = true;
+            }
+            const val = Number(el.value);
+            if (isShadow) {
+              layer.shadow[prop] = val;
+            } else {
+              layer[prop] = val;
+            }
+            updateLayerDom(layer);
+            syncUI();
+          });
+        };
+
+        bindSlider('slider-x', 'x');
+        bindSlider('slider-y', 'y');
+        bindSlider('slider-scale', 'scale', '%');
+        bindSlider('slider-rotation', 'rotation', '°');
+        bindSlider('slider-opacity', 'opacity', '%');
+        bindSlider('slider-shadow-blur', 'blur', 'px', true);
+        bindSlider('slider-shadow-opacity', 'opacity', '%', true);
+        bindSlider('slider-shadow-x', 'offsetX', 'px', true);
+        bindSlider('slider-shadow-y', 'offsetY', 'px', true);
+        bindSlider('slider-font-size', 'fontSize', 'px');
+        bindSlider('slider-letter-spacing', 'letterSpacing', 'px');
+
+        // Tap numeric readout to reset transform property
+        document.querySelectorAll('[data-reset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const layer = getSelectedLayer();
+            if (!layer) return;
+            pushHistory();
+            const prop = btn.dataset.reset;
+            if (prop === 'x') layer.x = Math.round(state.artboard.width / 2);
+            if (prop === 'y') layer.y = Math.round(state.artboard.height / 2);
+            if (prop === 'scale') layer.scale = 100;
+            if (prop === 'rotation') layer.rotation = 0;
+            updateLayerDom(layer);
+            syncUI();
+            haptic(6);
+          });
+        });
+
+        document.getElementById('btn-center-layer').addEventListener('click', () => {
+          const layer = getSelectedLayer();
+          if (!layer) return;
+          pushHistory();
+          layer.x = Math.round(state.artboard.width / 2);
+          layer.y = Math.round(state.artboard.height / 2);
+          updateLayerDom(layer);
+          syncUI();
+          haptic(8);
+        });
+
+        document.getElementById('btn-delete-layer').addEventListener('click', requestDeleteSelectedLayer);
+
+        // Text panel live editing
+        document.getElementById('text-input').addEventListener('input', (e) => {
+          const layer = getSelectedLayer();
+          if (layer && layer.type === 'text') {
+            layer.text = e.target.value;
+            layer.name = (e.target.value.trim().split('\n')[0] || 'Text').slice(0, 18);
+            updateLayerDom(layer);
+            quickLayerName.textContent = layer.name;
+            queueRender();
+          }
+        });
+
+        document.getElementById('btn-add-text-action').addEventListener('click', () => {
+          const input = document.getElementById('text-input');
+          createTextLayer(input.value);
+        });
+
+        document.getElementById('btn-new-text-mode').addEventListener('click', () => {
+          selectLayer(null);
+          const input = document.getElementById('text-input');
+          input.value = '';
+          input.focus();
+          syncUI();
+        });
+
+        document.getElementById('text-color-picker').addEventListener('input', (e) => {
+          applyTextColor(e.target.value);
+        });
+
+        document.querySelectorAll('.align-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const align = btn.dataset.align;
+            state.pendingTextAlign = align;
+            highlightAlignBtn(align);
+            const layer = getSelectedLayer();
+            if (layer && layer.type === 'text') {
+              pushHistory();
+              layer.textAlign = align;
+              updateLayerDom(layer);
+              queueRender();
+            }
+          });
+        });
+
+        // Effects & Shadow controls
+        document.getElementById('toggle-shadow').addEventListener('click', () => {
+          const layer = getSelectedLayer();
+          if (!layer) return;
+          pushHistory();
+          layer.shadow.enabled = !layer.shadow.enabled;
+          updateLayerDom(layer);
+          syncUI();
+          haptic(8);
+        });
+
+        document.getElementById('shadow-color-picker').addEventListener('input', (e) => {
+          const layer = getSelectedLayer();
+          if (!layer) return;
+          layer.shadow.color = e.target.value;
+          updateLayerDom(layer);
+        });
+
+        document.querySelectorAll('[data-scolor]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const layer = getSelectedLayer();
+            if (!layer) return;
+            pushHistory();
+            layer.shadow.color = btn.dataset.scolor;
+            updateLayerDom(layer);
+            syncUI();
+          });
+        });
+
+        window.addEventListener('resize', () => {
+          queueRender();
+        });
+      }
+
+      /* =========================================================
+       * 15. INITIALIZATION (Start clean with only startup hint)
+       * ========================================================= */
+      initFontSelector();
+      bindUIEvents();
+      syncArtboardSize();
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
