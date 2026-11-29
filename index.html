@@ -259,9 +259,28 @@
       </div>
     </div>
 
+    <!-- Eraser Straight-Line Axis Guide -->
+    <div id="eraser-axis-guide" class="hidden pointer-events-none fixed z-30"></div>
+
     <!-- Eraser Live Brush Ring Indicator -->
     <div id="eraser-cursor" class="hidden pointer-events-none fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1.5px_rgba(0,0,0,0.75)] bg-rose-500/15 z-30"></div>
   </main>
+
+  <!-- UNDER-IMAGE BOTTOM FADE CONTROL BAR (Positioned underneath selected image) -->
+  <div id="image-fade-bar" class="hidden fixed -translate-x-1/2 z-30 pointer-events-auto w-[236px] bg-zinc-900/90 backdrop-blur-xl border border-white/15 rounded-2xl px-3 py-1.5 shadow-2xl">
+    <div class="flex items-center justify-between gap-2 text-[10px] leading-none mb-0.5">
+      <span class="font-semibold text-zinc-200 flex items-center gap-1">
+        <svg class="w-3 h-3 text-blue-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M4 20h16" opacity="0.45"/>
+        </svg>
+        <span>Bottom Fade</span>
+      </span>
+      <button id="btn-reset-fade" type="button" title="Reset bottom fade to 0%" class="font-mono tabular-nums font-bold text-blue-400 hover:text-blue-300">
+        <span id="val-bottom-fade">0%</span>
+      </button>
+    </div>
+    <input id="slider-bottom-fade" type="range" min="0" max="100" step="1" value="0" class="pro-slider !h-6" />
+  </div>
 
   <!-- INITIAL STARTUP VIEW / EMPTY HINT OVERLAY -->
   <div id="empty-hint" class="pointer-events-none fixed inset-0 z-20 flex items-center justify-center p-6">
@@ -378,7 +397,7 @@
               <div id="eraser-preview-dot" class="w-8 h-8 rounded-full shrink-0 border border-white/25 bg-white"></div>
               <div class="leading-tight min-w-0">
                 <div class="text-xs font-semibold text-rose-200">Eraser Mode Active</div>
-                <div class="text-[10px] text-rose-300/80 truncate">Paint with 1 finger to erase • 2 fingers to zoom</div>
+                <div id="eraser-mode-hint" class="text-[10px] text-rose-300/80 truncate">Paint with 1 finger to erase • 2 fingers to zoom</div>
               </div>
             </div>
             <button id="btn-eraser-done" type="button" class="dock-btn px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-[11px] font-bold text-white shrink-0">
@@ -389,9 +408,9 @@
           <div>
             <div class="flex items-center justify-between text-[11px] mb-0.5">
               <span class="text-zinc-400 font-medium">Brush Size</span>
-              <span id="val-eraser-size" class="text-blue-400 font-mono tabular-nums font-semibold">48px</span>
+              <span id="val-eraser-size" class="text-blue-400 font-mono tabular-nums font-semibold">650px</span>
             </div>
-            <input id="slider-eraser-size" type="range" min="8" max="220" step="1" value="48" class="pro-slider" />
+            <input id="slider-eraser-size" type="range" min="8" max="650" step="1" value="650" class="pro-slider" />
           </div>
 
           <div>
@@ -400,6 +419,27 @@
               <span id="val-eraser-hardness" class="text-blue-400 font-mono tabular-nums font-semibold">80%</span>
             </div>
             <input id="slider-eraser-hardness" type="range" min="0" max="100" step="1" value="80" class="pro-slider" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="text-zinc-400 font-medium">Straight Line Lock</span>
+              <span id="val-eraser-axis" class="text-blue-400 font-semibold">Freehand</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1 bg-zinc-950/80 border border-white/10 rounded-xl p-1">
+              <button type="button" data-eraser-axis="free" class="eraser-axis-btn py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 text-white transition-colors">
+                Free
+              </button>
+              <button type="button" data-eraser-axis="auto" class="eraser-axis-btn py-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 transition-colors">
+                Auto H/V
+              </button>
+              <button type="button" data-eraser-axis="horizontal" class="eraser-axis-btn py-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 transition-colors">
+                ↔ Horiz
+              </button>
+              <button type="button" data-eraser-axis="vertical" class="eraser-axis-btn py-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 transition-colors">
+                ↕ Vert
+              </button>
+            </div>
           </div>
         </div>
 
@@ -541,7 +581,7 @@
           </div>
         </div>
 
-        <!-- 4. EFFECTS VIEW (Drop Shadow + Opacity + Text Outline Sync) -->
+        <!-- 4. EFFECTS VIEW (Drop Shadow + Opacity + Bottom Fade + Text Outline Sync) -->
         <div id="view-effects" class="hidden space-y-3">
           <div>
             <div class="flex items-center justify-between text-[11px] mb-0.5">
@@ -549,6 +589,15 @@
               <span id="val-opacity" class="text-blue-400 font-mono tabular-nums font-semibold">100%</span>
             </div>
             <input id="slider-opacity" type="range" min="5" max="100" step="1" class="pro-slider" />
+          </div>
+
+          <!-- Image Bottom Fade Quick Access (visible when an image layer is selected) -->
+          <div id="effects-image-fade-section" class="hidden p-3 rounded-2xl bg-zinc-950/70 border border-white/10">
+            <div class="flex items-center justify-between text-[11px] mb-0.5">
+              <span class="text-zinc-200 font-semibold">Bottom Fade (Upward)</span>
+              <span id="effects-val-bottom-fade" class="text-blue-400 font-mono tabular-nums font-semibold">0%</span>
+            </div>
+            <input id="effects-slider-bottom-fade" type="range" min="0" max="100" step="1" value="0" class="pro-slider" />
           </div>
 
           <!-- Text Stroke Quick Access (visible when a text layer is selected) -->
@@ -798,123 +847,160 @@
       const IMAGE_EXT_REGEX = /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i;
       const MIS_IMAGENES_FOLDER = 'misimagenes';
 
-      // Optional: if your host disables directory browsing & manifest.json, list filenames here:
       const MIS_IMAGENES_STATIC_FILES = [
-  "1lunesdorado.png",
-  "1lunesfinca.jpg",
-  "2martesdorado.jpg",
-  "2martesfinca.jpg",
-  "3miercolesdorado.jpg",
-  "3miercolesfinca.jpg",
-  "4juevesdorado.jpg",
-  "4juevesfinca.jpg",
-  "5viernesdorado.jpg",
-  "5viernesfinca.jpg",
-  "6sabadodorado.jpg",
-  "6sabadofinca.jpg",
-  "7domingodorado.jpg",
-  "7domingofinca.jpg",
-  "01dic.png",
-  "02dic.png",
-  "03dic.png",
-  "04dic.png",
-  "05dic.png",
-  "06dic.png",
-  "07dic.png",
-  "08dic.png",
-  "09dic.png",
-  "10dic.png",
-  "11dic.png",
-  "12dic.png",
-  "13dic.png",
-  "14dic.png",
-  "15dic.png",
-  "16dic.png",
-  "17dic.png",
-  "18dic.png",
-  "19dic.png",
-  "20dic.png",
-  "21dic.png",
-  "22dic.png",
-  "23dic.png",
-  "24dic.png",
-  "25dic.png",
-  "26dic.png",
-  "27dic.png",
-  "28dic.png",
-  "29dic.png",
-  "30dic.png",
-  "31dic.png",
-  "28nov.png",
-  "29nov.png",
-  "30nov.png",
-  "420.png",
-  "AHIJADSA.png",
-  "aldologo.png",
-  "aldo.png",
-  "alex2.png",
-  "alex.png",
-  "apodera2.png",
-  "arellano.png",
-  "arrieros.png",
-  "armandopeña.png",
-  "avanzado2.png",
-  "azukere2.png",
-  "azukere3.png",
-  "azukere.png",
-  "azael.png",
-  "betocaz.png",
-  "beto.png",
-  "brava.png",
-  "cantinazo.png",
-  "chakas.png",
-  "diALECTTO1.png",
-  "dialecttologo2.png",
-  "dollar.png",
-  "dobleclave.png",
-  "dorado.png",
-  "doradodelmonte.png",
-  "epicos.png",
-  "estilofecha.png",
-  "fcojose.png",
-  "fenix.png",
-  "ffb.png",
-  "gallardia.png",
-  "icon.png",
-  "impacto.png",
-  "insuperables.png",
-  "jueves.png",
-  "ladelnorte.png" /* (o ladelnorte.png) */,
-  "ladelnorte2.png",
-  "ladelnorte3.png",
-  "lareyna.png",
-  "legado.png",
-  "legadomario2.png",
-  "lks.png",
-  "lksbenny.png",
-  "lkslogo.png",
-  "loseles.png",
-  "losr.png",
-  "losrs.png",
-  "l2c.png",
-  "machaka.png",
-  "pequeños.png",
-  "pretexto.png",
-  "pretextologo.png",
-  "primeradivision.png",
-  "replika.png",
-  "ruddys.png",
-  "shito.png",
-  "shito2.png",
-  "stampida.png",
-  "sucesores.png",
-  "tartaneros.png",
-  "tripi.png",
-  "truenos.png",
-  "vientollog.png",
-  "vientocolombiano.png",
-  "yeverino.png"
-];
+       "31dic.png",
+"30dic.png",
+"29dic.png",
+"28dic.png",
+"27dic.png",
+"26dic.png",
+"25dic.png",
+"24dic.png",
+"23dic.png",
+"22dic.png",
+"21dic.png",
+"20dic.png",
+"19dic.png",
+"18dic.png",
+"17dic.png",
+"16dic.png",
+"15dic.png",
+"14dic.png",
+"13dic.png",
+"12dic.png",
+"11dic.png",
+"10dic.png",
+"09dic.png",
+"08dic.png",
+"07dic.png",
+"06dic.png",
+"05dic.png",
+"04dic.png",
+"03dic.png",
+"02dic.png",
+"01dic.png",
+"30nov.png",
+"29nov.png",
+"28nov.png",
+"7domingofinca.jpg",
+"6sabadofinca.jpg",
+"5viernesfinca.jpg",
+"4juevesfinca.jpg",
+"3miercolesfinca.jpg",
+"2martesfinca.jpg",
+"1lunesfinca.jpg",
+"7domingodorado.jpg",
+"6sabadodorado.jpg",
+"5viernesdorado.jpg",
+"4juevesdorado.jpg",
+"3miercolesdorado.jpg",
+"2martesdorado.jpg",
+"1lunesdorado.jpg",
+"420.png",
+"azukere3.png",
+"azukere2.png",
+"fenix.png",
+"aldologo.png",
+"AHIJADSA.png",
+"estilofecha.png",
+"jueves.png",
+"brava.png",
+"machaka.png",
+"gallardia.png",
+"sucesores.png",
+"replika.png",
+"tartaneros.png",
+"yeverino.png",
+"alex.png",
+"primeradivision.png",
+"loseles.png",
+"tripi.png",
+"dorado.png",
+"dobleclave.png",
+"azukere.png",
+"legado.png",
+"dollar.png",
+"truenos.png",
+"lks.png",
+"lkslogo.png",
+"lksbenny.png",
+"apodera2.png",
+"insuperables.png",
+"fcojose.png",
+"cantinazo.png",
+"pequeños.png",
+"ladelnorte.png",
+"arrieros.png",
+"betocaz.png",
+"doradodelmonte.png",
+"epicos.png",
+"alex2.png",
+"stampida.png",
+"arellano.png",
+"chakas.png",
+"azael.png",
+"avanzado2.png",
+"ladelnorte2.png",
+"vientollog.png",
+"vientocolombiano.png",
+"losr.png",
+"losrs.png",
+"lareyna.png",
+"ladelnorte3.png",
+"shito2.png",
+"impacto.png",
+"armandopeña.png",
+"aldo.png",
+"pretextologo.png",
+"pretexto.png",
+"dialecttologo2.png",
+"dialectto.png",
+"diALECTTO1.png",
+"shito.png",
+"beto.png",
+"legadomario2.png",
+"l2c.png",
+"ruddys.png",
+"lamv2.png",
+"ffb.png",
+"lamv.png",
+"evasivologo.png",
+"evasivo.png",
+"chavales11.png",
+"impacto12.png",
+"constante.png",
+"alternativo.png",
+"DOMINGO12.png",
+"SABADO1.png",
+"VIERNES1.png",
+"JUEVES5.png",
+"MIERCOLES1_.png",
+"impre1.png",
+"impresionante1.png",
+"alfaomega1.png",
+"1536.png",
+"fras1.png",
+"atractivas.png",
+"custodiagrunge.png",
+"custo2.png",
+"chavales1.png",
+"losfaros.png",
+"losruddys.png",
+"kevinreyes.png",
+"yeverinoslogo1.png",
+"yeverinosfota.png",
+"poderexclusivo.png",
+"betacaz1.png",
+"infiltrados125.png",
+"infiltrados.png",
+"aferrados.png",
+"losfardos.png",
+"chavales111.png",
+"marshallmezclilla1.png",
+"srboneslogo.png",
+"srbones.png",
+"custodias2.png"
+      ];
 
       const PRO_FONTS = [
         { name: 'Montserrat', weight: '800' },
@@ -944,18 +1030,19 @@
           y: 0,
           scale: 0.4
         },
-        background: null, // { img, src, width, height, name }
+        background: null,
         layers: [],
         selectedId: null,
-        activePanel: null, // 'transform' | 'eraser' | 'text' | 'effects' | 'library' | 'layers' | null
+        activePanel: null,
         eraser: {
-          size: 48,
-          hardness: 80
+          size: 650,
+          hardness: 80,
+          axisLock: 'free' // 'free' | 'auto' | 'horizontal' | 'vertical'
         },
         library: {
-          items: [], // [{ name, fileName, src, isSvg }]
+          items: [],
           loading: false,
-          source: null, // 'server' | 'manifest' | 'folder' | 'static' | null
+          source: null,
           errorReason: null
         },
         pendingTextFont: 'Montserrat',
@@ -990,6 +1077,8 @@
       const handleRotate = document.getElementById('handle-rotate');
       const handleScale = document.getElementById('handle-scale');
       const eraserCursor = document.getElementById('eraser-cursor');
+      const eraserAxisGuide = document.getElementById('eraser-axis-guide');
+      const imageFadeBar = document.getElementById('image-fade-bar');
       const emptyHint = document.getElementById('empty-hint');
       const emptyHintCard = document.getElementById('empty-hint-card');
       const artboardInfoEl = document.getElementById('artboard-info');
@@ -1119,6 +1208,7 @@
         activeGuides = [];
         lastSnapKey = '';
         hideEraserCursor();
+        hideEraserAxisGuide();
 
         state.artboard = { width: 1080, height: 1080, initialized: false };
         state.viewport = { x: 0, y: 0, scale: 0.4 };
@@ -1147,6 +1237,7 @@
           rafRenderQueued = false;
           applyViewportTransform();
           renderSelectionOverlay();
+          renderImageFadeBar();
           renderAlignmentGuides();
         });
       }
@@ -1205,8 +1296,48 @@
       }
 
       /* =========================================================
-       * 7. LAYER DOM CREATION & SYNCHRONIZATION
+       * 7. LAYER DOM CREATION, BOTTOM FADE & SYNCHRONIZATION
        * ========================================================= */
+      function buildBottomFadeCssMask(fadePct) {
+        const f = Math.max(0, Math.min(100, Number(fadePct) || 0));
+        if (f <= 0) return 'none';
+        const start = +(100 - f).toFixed(2);
+        const s1 = +(start + f * 0.25).toFixed(2);
+        const s2 = +(start + f * 0.55).toFixed(2);
+        const s3 = +(start + f * 0.82).toFixed(2);
+        return `linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) ${start}%, rgba(0,0,0,0.85) ${s1}%, rgba(0,0,0,0.45) ${s2}%, rgba(0,0,0,0.12) ${s3}%, rgba(0,0,0,0) 100%)`;
+      }
+
+      function getFadedLayerCanvas(source, width, height, fadePct) {
+        const f = Math.max(0, Math.min(100, Number(fadePct) || 0));
+        if (f <= 0) return source;
+
+        const w = Math.max(1, Math.round(width));
+        const h = Math.max(1, Math.round(height));
+        const temp = document.createElement('canvas');
+        temp.width = w;
+        temp.height = h;
+        const tctx = temp.getContext('2d');
+        tctx.imageSmoothingEnabled = true;
+        tctx.imageSmoothingQuality = 'high';
+        tctx.drawImage(source, 0, 0, w, h);
+
+        const start = Math.max(0, Math.min(1, (100 - f) / 100));
+        const span = Math.max(0, Math.min(1, f / 100));
+        const grad = tctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, 'rgba(0,0,0,1)');
+        if (start > 0) grad.addColorStop(start, 'rgba(0,0,0,1)');
+        grad.addColorStop(Math.min(1, start + span * 0.25), 'rgba(0,0,0,0.85)');
+        grad.addColorStop(Math.min(1, start + span * 0.55), 'rgba(0,0,0,0.45)');
+        grad.addColorStop(Math.min(1, start + span * 0.82), 'rgba(0,0,0,0.12)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+        tctx.globalCompositeOperation = 'destination-in';
+        tctx.fillStyle = grad;
+        tctx.fillRect(0, 0, w, h);
+        return temp;
+      }
+
       function createLayerDom(layer) {
         const outer = document.createElement('div');
         outer.className = 'layer-node absolute top-0 left-0 pointer-events-auto cursor-grab active:cursor-grabbing';
@@ -1279,7 +1410,18 @@
           outer.style.filter = 'none';
         }
 
-        if (layer.type === 'text') {
+        if (layer.type === 'image') {
+          const maskValue = buildBottomFadeCssMask(layer.bottomFade || 0);
+          inner.style.webkitMaskImage = maskValue;
+          inner.style.maskImage = maskValue;
+          inner.style.webkitMaskSize = '100% 100%';
+          inner.style.maskSize = '100% 100%';
+          inner.style.webkitMaskRepeat = 'no-repeat';
+          inner.style.maskRepeat = 'no-repeat';
+        } else if (layer.type === 'text') {
+          inner.style.webkitMaskImage = 'none';
+          inner.style.maskImage = 'none';
+
           const textWrap = inner.firstElementChild;
           const strokeSpan = textWrap.children[0];
           const fillSpan = textWrap.children[1];
@@ -1374,6 +1516,42 @@
 
         const handleScale = Math.max(0.35, Math.min(3.5, invScale));
         handleScaleElSize(handleScale);
+      }
+
+      function renderImageFadeBar() {
+        const layer = getSelectedLayer();
+        if (!state.artboard.initialized || !layer || layer.type !== 'image' || layer.visible === false || state.activePanel === 'eraser') {
+          imageFadeBar.classList.add('hidden');
+          return;
+        }
+
+        imageFadeBar.classList.remove('hidden');
+
+        const rect = workspace.getBoundingClientRect();
+        const { hh } = getLayerAABBExtents(layer);
+        const centerX = rect.left + state.viewport.x + layer.x * state.viewport.scale;
+        const bottomEdgeY = rect.top + state.viewport.y + (layer.y + hh) * state.viewport.scale;
+
+        const barW = imageFadeBar.offsetWidth || 236;
+        const barH = imageFadeBar.offsetHeight || 48;
+        const margin = 12;
+
+        const clampedX = Math.max(
+          barW / 2 + margin,
+          Math.min(window.innerWidth - barW / 2 - margin, centerX)
+        );
+
+        const quickRect = quickBar.getBoundingClientRect();
+        const safeBottomLimit = Math.min(
+          window.innerHeight - 135,
+          quickRect.height > 0 ? quickRect.top : window.innerHeight - 135
+        );
+        const maxTop = safeBottomLimit - barH - 8;
+        const minTop = 70;
+        const clampedTop = Math.max(minTop, Math.min(maxTop, bottomEdgeY + 22));
+
+        imageFadeBar.style.left = `${Math.round(clampedX)}px`;
+        imageFadeBar.style.top = `${Math.round(clampedTop)}px`;
       }
 
       function handleScaleElSize(s) {
@@ -1565,7 +1743,7 @@
       }
 
       /* =========================================================
-       * 10. ERASER ENGINE (OFFSCREEN CANVAS + HARDNESS + TEXT RASTERIZE)
+       * 10. ERASER ENGINE (OFFSCREEN CANVAS + HARDNESS + AXIS LOCK)
        * ========================================================= */
       function ensureLayerEditableCanvas(layer) {
         if (!layer) return null;
@@ -1598,6 +1776,7 @@
           layer.canvas = canvas;
           layer.img = null;
           layer.src = null;
+          layer.bottomFade = layer.bottomFade || 0;
         }
 
         const entry = layerDomMap.get(layer.id);
@@ -1684,6 +1863,58 @@
 
       function hideEraserCursor() {
         eraserCursor.classList.add('hidden');
+      }
+
+      function updateEraserAxisGuide(axis, clientX, clientY) {
+        if (axis === 'h') {
+          eraserAxisGuide.style.left = '0';
+          eraserAxisGuide.style.right = '0';
+          eraserAxisGuide.style.top = `${clientY}px`;
+          eraserAxisGuide.style.bottom = 'auto';
+          eraserAxisGuide.style.width = 'auto';
+          eraserAxisGuide.style.height = '0';
+          eraserAxisGuide.style.borderTop = '1.5px dashed rgba(244, 63, 94, 0.8)';
+          eraserAxisGuide.style.borderLeft = 'none';
+          eraserAxisGuide.classList.remove('hidden');
+        } else if (axis === 'v') {
+          eraserAxisGuide.style.top = '0';
+          eraserAxisGuide.style.bottom = '0';
+          eraserAxisGuide.style.left = `${clientX}px`;
+          eraserAxisGuide.style.right = 'auto';
+          eraserAxisGuide.style.width = '0';
+          eraserAxisGuide.style.height = 'auto';
+          eraserAxisGuide.style.borderLeft = '1.5px dashed rgba(244, 63, 94, 0.8)';
+          eraserAxisGuide.style.borderTop = 'none';
+          eraserAxisGuide.classList.remove('hidden');
+        }
+      }
+
+      function hideEraserAxisGuide() {
+        eraserAxisGuide.classList.add('hidden');
+      }
+
+      function setEraserAxisLock(mode) {
+        state.eraser.axisLock = mode;
+        const labels = {
+          free: 'Freehand',
+          auto: 'Auto H / V',
+          horizontal: 'Horizontal ↔',
+          vertical: 'Vertical ↕'
+        };
+        const hints = {
+          free: 'Paint with 1 finger to erase • 2 fingers to zoom',
+          auto: 'Auto straight line (H or V) • 2 fingers to zoom',
+          horizontal: 'Locked horizontal straight line • 2 fingers to zoom',
+          vertical: 'Locked vertical straight line • 2 fingers to zoom'
+        };
+        document.getElementById('val-eraser-axis').textContent = labels[mode] || 'Freehand';
+        document.getElementById('eraser-mode-hint').textContent = hints[mode] || hints.free;
+        document.querySelectorAll('.eraser-axis-btn').forEach(btn => {
+          const active = btn.dataset.eraserAxis === mode;
+          btn.classList.toggle('bg-blue-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
       }
 
       function updateEraserPreviewDot() {
@@ -1959,7 +2190,6 @@
           const natW = img.naturalWidth || 512;
           const natH = img.naturalHeight || 512;
 
-          // Bake SVGs or oversized images onto a clean PNG canvas for universal WebKit/Canvas/Export safety
           const needsBake = item.isSvg || natW > MAX_ARTBOARD_EDGE || natH > MAX_ARTBOARD_EDGE;
           const finishAdd = (finalImg, finalSrc, w, h) => {
             pushHistory();
@@ -1991,7 +2221,6 @@
 
             let baseWidth, baseHeight;
             if (shouldResizeCanvas) {
-              // Use exact 1:1 original dimensions when canvas matches this image
               baseWidth = w;
               baseHeight = h;
             } else {
@@ -2019,6 +2248,7 @@
               scale: 100,
               rotation: 0,
               opacity: 100,
+              bottomFade: 0,
               visible: true,
               shadow: {
                 enabled: false,
@@ -2093,6 +2323,15 @@
         syncUI();
       }
 
+      function syncImageFadeControls(layer) {
+        if (!layer || layer.type !== 'image') return;
+        const val = Math.round(layer.bottomFade || 0);
+        document.getElementById('slider-bottom-fade').value = val;
+        document.getElementById('val-bottom-fade').textContent = `${val}%`;
+        document.getElementById('effects-slider-bottom-fade').value = val;
+        document.getElementById('effects-val-bottom-fade').textContent = `${val}%`;
+      }
+
       function syncUI() {
         const hasCanvas = state.artboard.initialized || Boolean(state.background) || state.layers.length > 0;
         emptyHint.classList.toggle('hidden', hasCanvas);
@@ -2109,6 +2348,7 @@
           quickBar.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
         }
 
+        syncImageFadeControls(layer);
         syncTransformPanel(layer);
         syncTextPanel(layer);
         syncEffectsPanel(layer);
@@ -2213,6 +2453,9 @@
         document.getElementById('slider-opacity').value = layer.opacity;
         document.getElementById('val-opacity').textContent = `${layer.opacity}%`;
 
+        const imageFadeSection = document.getElementById('effects-image-fade-section');
+        imageFadeSection.classList.toggle('hidden', layer.type !== 'image');
+
         const strokeSection = document.getElementById('effects-text-stroke-section');
         if (layer.type === 'text') {
           strokeSection.classList.remove('hidden');
@@ -2305,9 +2548,11 @@
         if (panel === 'eraser') {
           workspace.style.cursor = 'crosshair';
           updateEraserPreviewDot();
+          setEraserAxisLock(state.eraser.axisLock);
         } else {
           workspace.style.cursor = '';
           hideEraserCursor();
+          hideEraserAxisGuide();
         }
 
         if (panel === 'library') {
@@ -2326,6 +2571,7 @@
         state.activePanel = null;
         workspace.style.cursor = '';
         hideEraserCursor();
+        hideEraserAxisGuide();
         drawer.classList.add('translate-y-full');
         document.querySelectorAll('[data-panel]').forEach(btn => {
           btn.classList.remove('bg-white/10', 'text-blue-400');
@@ -2478,6 +2724,7 @@
               scale: 100,
               rotation: 0,
               opacity: 100,
+              bottomFade: 0,
               visible: true,
               shadow: {
                 enabled: false,
@@ -2723,6 +2970,7 @@
         if (activePointers.size === 2) {
           activeGuides = [];
           hideEraserCursor();
+          hideEraserAxisGuide();
           const pts = Array.from(activePointers.values());
           const dist = Math.max(10, getPointerDistance(pts[0], pts[1]));
           const mid = getPointerMidpoint(pts[0], pts[1]);
@@ -2750,11 +2998,27 @@
             const pt = clientToLayerCanvasCoords(selected, e.clientX, e.clientY);
             eraseStrokeSegment(selected, pt, pt);
             updateEraserCursor(e.clientX, e.clientY);
+
+            const effectiveAxisLock = (e.shiftKey && state.eraser.axisLock === 'free')
+              ? 'auto'
+              : state.eraser.axisLock;
+            let initialAxis = null;
+            if (effectiveAxisLock === 'horizontal') initialAxis = 'h';
+            else if (effectiveAxisLock === 'vertical') initialAxis = 'v';
+
             gesture = {
               mode: 'erase-layer',
               layer: selected,
-              prevPt: pt
+              prevPt: pt,
+              startClientX: e.clientX,
+              startClientY: e.clientY,
+              axisLock: effectiveAxisLock,
+              lockedAxis: initialAxis
             };
+
+            if (initialAxis) {
+              updateEraserAxisGuide(initialAxis, e.clientX, e.clientY);
+            }
             return;
           }
 
@@ -2857,10 +3121,31 @@
         if (activePointers.size !== 1) return;
 
         if (gesture.mode === 'erase-layer' && gesture.layer) {
-          const pt = clientToLayerCanvasCoords(gesture.layer, e.clientX, e.clientY);
+          let effX = e.clientX;
+          let effY = e.clientY;
+
+          if (gesture.axisLock !== 'free') {
+            if (!gesture.lockedAxis) {
+              const dx = e.clientX - gesture.startClientX;
+              const dy = e.clientY - gesture.startClientY;
+              if (Math.hypot(dx, dy) < 6) {
+                updateEraserCursor(gesture.startClientX, gesture.startClientY);
+                return;
+              }
+              gesture.lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v';
+            }
+            if (gesture.lockedAxis === 'h') {
+              effY = gesture.startClientY;
+            } else if (gesture.lockedAxis === 'v') {
+              effX = gesture.startClientX;
+            }
+            updateEraserAxisGuide(gesture.lockedAxis, effX, effY);
+          }
+
+          const pt = clientToLayerCanvasCoords(gesture.layer, effX, effY);
           eraseStrokeSegment(gesture.layer, gesture.prevPt, pt);
           gesture.prevPt = pt;
-          updateEraserCursor(e.clientX, e.clientY);
+          updateEraserCursor(effX, effY);
           return;
         }
 
@@ -2928,6 +3213,7 @@
         activePointers.delete(e.pointerId);
 
         if (gesture && gesture.mode === 'erase-layer') {
+          hideEraserAxisGuide();
           if (e.pointerType !== 'mouse') hideEraserCursor();
         }
 
@@ -2949,13 +3235,17 @@
       workspace.addEventListener('pointerup', onPointerEnd);
       workspace.addEventListener('pointercancel', onPointerEnd);
       workspace.addEventListener('pointerleave', (e) => {
-        if (e.pointerType === 'mouse' && activePointers.size === 0) hideEraserCursor();
+        if (e.pointerType === 'mouse' && activePointers.size === 0) {
+          hideEraserCursor();
+          hideEraserAxisGuide();
+        }
       });
       window.addEventListener('blur', () => {
         activePointers.clear();
         gesture = null;
         activeGuides = [];
         hideEraserCursor();
+        hideEraserAxisGuide();
         queueRender();
       });
 
@@ -3202,8 +3492,11 @@
             if (layer.type === 'image') {
               const source = layer.canvas || layer.img;
               if (source) {
+                const drawSource = (layer.bottomFade && layer.bottomFade > 0)
+                  ? getFadedLayerCanvas(source, layer.baseWidth, layer.baseHeight, layer.bottomFade)
+                  : source;
                 ctx.drawImage(
-                  source,
+                  drawSource,
                   -layer.baseWidth / 2,
                   -layer.baseHeight / 2,
                   layer.baseWidth,
@@ -3323,7 +3616,7 @@
           if (files.length > 0) handlePngUploads(files);
         });
 
-        // Eraser sliders
+        // Eraser sliders & axis lock
         document.getElementById('slider-eraser-size').addEventListener('input', (e) => {
           state.eraser.size = Number(e.target.value);
           document.getElementById('val-eraser-size').textContent = `${state.eraser.size}px`;
@@ -3332,6 +3625,42 @@
           state.eraser.hardness = Number(e.target.value);
           document.getElementById('val-eraser-hardness').textContent = `${state.eraser.hardness}%`;
           updateEraserPreviewDot();
+        });
+        document.querySelectorAll('.eraser-axis-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            haptic(6);
+            setEraserAxisLock(btn.dataset.eraserAxis);
+          });
+        });
+
+        // Under-image Bottom Fade control bar & synced Effects slider
+        const bindFadeSlider = (id) => {
+          const el = document.getElementById(id);
+          let historyPushed = false;
+          el.addEventListener('pointerdown', () => { historyPushed = false; });
+          el.addEventListener('input', () => {
+            const layer = getSelectedLayer();
+            if (!layer || layer.type !== 'image') return;
+            if (!historyPushed) {
+              pushHistory();
+              historyPushed = true;
+            }
+            layer.bottomFade = Number(el.value);
+            updateLayerDom(layer);
+            syncImageFadeControls(layer);
+          });
+        };
+        bindFadeSlider('slider-bottom-fade');
+        bindFadeSlider('effects-slider-bottom-fade');
+
+        document.getElementById('btn-reset-fade').addEventListener('click', () => {
+          const layer = getSelectedLayer();
+          if (!layer || layer.type !== 'image' || !layer.bottomFade) return;
+          pushHistory();
+          layer.bottomFade = 0;
+          updateLayerDom(layer);
+          syncImageFadeControls(layer);
+          haptic(6);
         });
 
         // Transform & Effects sliders
